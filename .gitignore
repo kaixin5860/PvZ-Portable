@@ -1,0 +1,47 @@
+# ---------- 依赖：预编译静态库（体积过大，单独分发） ----------
+/ext/
+/ext-*/
+
+# ---------- 构建输出 ----------
+/build/
+/build-*/
+/out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# ---------- Android ----------
+/android/.gradle/
+/android/.idea/
+/android/build/
+/android/app/build/
+/android/app/release/
+/android/app/debug/
+/android/app/.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+/android/local.properties
+/android/captures/
+.cxx/
+.externalNativeBuild/
+/android/app/src/main/java/org/
+/android/app/src/main/java/org-*/
+
+
+# ---------- IDE / 工具 ----------
+.idea/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# ---------- 官方参考仓库（临时目录） ----------
+/Temp/
+
+# ---------- 系统 ----------
+Thumbs.db
+Desktop.ini
+.DS_Store
