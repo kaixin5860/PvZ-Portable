@@ -183,8 +183,6 @@ if(WIN32)
 elseif(ANDROID)
 	target_link_libraries(pvz-portable PRIVATE
 		vulkan
-		GLESv2
-		EGL
 		android
 		log
 	)
