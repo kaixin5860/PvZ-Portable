@@ -87,16 +87,16 @@ option(LOW_MEMORY "Enable low memory mode" OFF)
 find_package(Threads REQUIRED)
 
 # ---------- SDL3（源码构建）----------
-# Windows 使用动态库（构建后拷贝 SDL3.dll），Android 静态链入 main.so
-if(ANDROID)
-	set(SDL_SHARED OFF CACHE BOOL "Build SDL3 as shared library" FORCE)
-	set(SDL_STATIC ON CACHE BOOL "Build SDL3 static library" FORCE)
-	set(PVZ_SDL3_TARGET SDL3::SDL3-static)
-else()
+# Windows 使用动态库（构建后拷贝 SDL3.dll），Android 也动态链入 main.so
+#if(ANDROID)
+#	set(SDL_SHARED OFF CACHE BOOL "Build SDL3 as shared library" FORCE)
+#	set(SDL_STATIC ON CACHE BOOL "Build SDL3 static library" FORCE)
+#	set(PVZ_SDL3_TARGET SDL3::SDL3-static)
+#else()
 	set(SDL_SHARED ON CACHE BOOL "Build SDL3 as shared library" FORCE)
 	set(SDL_STATIC OFF CACHE BOOL "Build SDL3 static library" FORCE)
 	set(PVZ_SDL3_TARGET SDL3::SDL3-shared)
-endif()
+#endif()
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "Build the SDL3_test library" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "Build the SDL3 tests" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "Build the SDL3 examples" FORCE)

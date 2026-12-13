@@ -148,7 +148,8 @@ public class PvZPortableActivity extends SDLActivity {
     @Override
     protected String[] getLibraries() {
         return new String[]{
-            "main"
+            "main",
+            "SDL3"
         };
     }
 
