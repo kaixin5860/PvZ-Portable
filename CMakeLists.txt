@@ -28,29 +28,37 @@ if(ANDROID)
 	set(PVZ_EXT_LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ext/Library/lib/arm64)
 elseif(WIN32)
 	set(PVZ_EXT_LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ext/Library/lib/x64)
+	# Debug 配置使用 lib/x64/debug 下的调试版静态库（/MTd 构建）
+	set(PVZ_EXT_LIB_DIR_DEBUG ${PVZ_EXT_LIB_DIR}/debug)
 else()
 	message(FATAL_ERROR "当前仅支持 Windows x64 与 Android arm64（受 ext/Library 预编译库限制）")
 endif()
 set(PVZ_EXT_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ext/Library/include)
 
 if(WIN32)
+	# 按构建配置选择静态库：Debug 走 lib/x64/debug，其余走 lib/x64
+	function(pvz_win_lib theOutput theReleaseName theDebugName)
+		set(${theOutput}
+			$<$<CONFIG:Debug>:${PVZ_EXT_LIB_DIR_DEBUG}/${theDebugName}>
+			$<$<NOT:$<CONFIG:Debug>>:${PVZ_EXT_LIB_DIR}/${theReleaseName}>
+			PARENT_SCOPE)
+	endfunction()
+
+	pvz_win_lib(PVZ_LIB_PNG libpng16.lib libpng16d.lib)
+	pvz_win_lib(PVZ_LIB_JPEG jpeg.lib jpeg.lib)
+	pvz_win_lib(PVZ_LIB_Z libzs.lib libzsd.lib)
+
 	set(PVZ_CODEC_LIBS
-		${PVZ_EXT_LIB_DIR}/libpng16.lib
-		${PVZ_EXT_LIB_DIR}/jpeg.lib
-		${PVZ_EXT_LIB_DIR}/libzs.lib)
+		${PVZ_LIB_PNG}
+		${PVZ_LIB_JPEG}
+		${PVZ_LIB_Z})
 	# SDL3_mixer 静态库及其传递依赖（MSVC 为惰性拉取）
-	set(PVZ_MIXER_DEPS
-		${PVZ_EXT_LIB_DIR}/spng_static.lib
-		${PVZ_EXT_LIB_DIR}/turbojpeg.lib
-		${PVZ_EXT_LIB_DIR}/openmpt.lib
-		${PVZ_EXT_LIB_DIR}/mpg123.lib
-		${PVZ_EXT_LIB_DIR}/out123.lib
-		${PVZ_EXT_LIB_DIR}/syn123.lib
-		${PVZ_EXT_LIB_DIR}/vorbisfile.lib
-		${PVZ_EXT_LIB_DIR}/vorbis.lib
-		${PVZ_EXT_LIB_DIR}/ogg.lib
-		${PVZ_EXT_LIB_DIR}/libzs.lib
-		shlwapi)  # mpg123.lib 的 compat.c 引用 PathCombineW 等
+	set(PVZ_MIXER_DEPS)
+	foreach(aLibName spng_static turbojpeg openmpt mpg123 out123 syn123 vorbisfile vorbis ogg)
+		pvz_win_lib(aLib ${aLibName}.lib ${aLibName}.lib)
+		list(APPEND PVZ_MIXER_DEPS ${aLib})
+	endforeach()
+	list(APPEND PVZ_MIXER_DEPS ${PVZ_LIB_Z} shlwapi)  # mpg123.lib 的 compat.c 引用 PathCombineW 等
 else()
 	set(PVZ_CODEC_LIBS
 		${PVZ_EXT_LIB_DIR}/libpng16.a
@@ -113,6 +121,11 @@ endif()
 set_target_properties(SDL3_mixer_static PROPERTIES
 	IMPORTED_LOCATION "${PVZ_SDL3_MIXER_LIB}"
 	INTERFACE_INCLUDE_DIRECTORIES "${PVZ_EXT_INCLUDE_DIR}")
+if(WIN32)
+	set_target_properties(SDL3_mixer_static PROPERTIES
+		IMPORTED_LOCATION_DEBUG "${PVZ_EXT_LIB_DIR_DEBUG}/SDL3_mixer-static.lib"
+		IMPORTED_LOCATION_RELEASE "${PVZ_EXT_LIB_DIR}/SDL3_mixer-static.lib")
+endif()
 
 # ---------- 游戏源码 ----------
 file(GLOB SOURCES CONFIGURE_DEPENDS

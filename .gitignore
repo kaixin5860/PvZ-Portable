@@ -30,6 +30,7 @@ compile_commands.json
 /android/app/src/main/java/org/
 /android/app/src/main/java/org-*/
 
+/.screenshots/
 
 # ---------- IDE / 工具 ----------
 .idea/

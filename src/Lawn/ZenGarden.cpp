@@ -43,6 +43,9 @@
 
 constexpr const float STINKY_SLEEP_POS_Y = 461.0f;
 
+constexpr const int ZEN_GRID_OFFSET_X = BOARD_ADDITIONAL_WIDTH;
+constexpr const int ZEN_GRID_OFFSET_Y = BOARD_OFFSET_Y;
+
 constinit const static SpecialGridPlacement gGreenhouseGridPlacement[] =
 {
 	{ .mPixelX = 73, .mPixelY = 73, .mGridX = 0, .mGridY = 0 },
@@ -1388,8 +1391,8 @@ void ZenGarden::StinkyPickGoal(GridItem* theStinky)
 		for (const SpecialGridPlacement& aGrid : aSpecialGrids)
 		{
 			Plant* aPlant = mBoard->GetTopPlantAt(aGrid.mGridX, aGrid.mGridY, PlantPriority::TOPPLANT_ANY);
-			aPicks[aPickCount].mX = aGrid.mPixelX + 15;
-			aPicks[aPickCount].mY = aGrid.mPixelY + 80;
+			aPicks[aPickCount].mX = aGrid.mPixelX + ZEN_GRID_OFFSET_X + 15;
+			aPicks[aPickCount].mY = aGrid.mPixelY + ZEN_GRID_OFFSET_Y + 80;
 
 			if (aPlant)
 			{
@@ -1992,7 +1995,8 @@ int ZenGarden::PixelToGridX(int theX, int theY)
 {
 	for (const SpecialGridPlacement& aGrid : GetSpecialGridPlacements())
 	{
-		if (theX >= aGrid.mPixelX && theX <= aGrid.mPixelX + 80 && theY >= aGrid.mPixelY && theY <= aGrid.mPixelY + 85)
+		if (theX >= aGrid.mPixelX + ZEN_GRID_OFFSET_X && theX <= aGrid.mPixelX + ZEN_GRID_OFFSET_X + 80 &&
+			theY >= aGrid.mPixelY + ZEN_GRID_OFFSET_Y && theY <= aGrid.mPixelY + ZEN_GRID_OFFSET_Y + 85)
 		{
 			return aGrid.mGridX;
 		}
@@ -2004,7 +2008,8 @@ int ZenGarden::PixelToGridY(int theX, int theY)
 {
 	for (const SpecialGridPlacement& aGrid : GetSpecialGridPlacements())
 	{
-		if (theX >= aGrid.mPixelX && theX <= aGrid.mPixelX + 80 && theY >= aGrid.mPixelY && theY <= aGrid.mPixelY + 85)
+		if (theX >= aGrid.mPixelX + ZEN_GRID_OFFSET_X && theX <= aGrid.mPixelX + ZEN_GRID_OFFSET_X + 80 &&
+			theY >= aGrid.mPixelY + ZEN_GRID_OFFSET_Y && theY <= aGrid.mPixelY + ZEN_GRID_OFFSET_Y + 85)
 		{
 			return aGrid.mGridY;
 		}
@@ -2018,7 +2023,7 @@ int ZenGarden::GridToPixelX(int theGridX, int theGridY)
 	{
 		if (theGridX == aGrid.mGridX && theGridY == aGrid.mGridY)
 		{
-			return aGrid.mPixelX;
+			return aGrid.mPixelX + ZEN_GRID_OFFSET_X;
 		}
 	}
 	return -1;
@@ -2030,7 +2035,7 @@ int ZenGarden::GridToPixelY(int theGridX, int theGridY)
 	{
 		if (theGridX == aGrid.mGridX && theGridY == aGrid.mGridY)
 		{
-			return aGrid.mPixelY;
+			return aGrid.mPixelY + ZEN_GRID_OFFSET_Y;
 		}
 	}
 	return -1;
@@ -2051,7 +2056,7 @@ void ZenGarden::DrawBackdrop(Graphics* g)
 		{
 			if (mBoard->GetTopPlantAt(aGrid.mGridX, aGrid.mGridY, PlantPriority::TOPPLANT_ZEN_TOOL_ORDER) == nullptr)
 			{
-				PvzpDrawImageCelScaled(g, IMAGE_PLANTSHADOW, aGrid.mPixelX - 35, (aGrid.mPixelY + 33), 0, 0, 1.7f, 1.7f);
+				PvzpDrawImageCelScaled(g, IMAGE_PLANTSHADOW, aGrid.mPixelX + ZEN_GRID_OFFSET_X - 35, (aGrid.mPixelY + ZEN_GRID_OFFSET_Y + 33), 0, 0, 1.7f, 1.7f);
 			}
 		}
 	}

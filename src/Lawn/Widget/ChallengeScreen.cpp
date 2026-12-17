@@ -34,7 +34,11 @@
 #include "widget/WidgetManager.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <cmath>
 #include <format>
+
+const Rect cChallengeRect = Rect(0, 91 + BOARD_OFFSET_Y, BOARD_WIDTH, 480);
+const int cButtonHeight = 118;
 
 constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1, .mChallengeIconIndex = 0, .mPage = ChallengePage::CHALLENGE_PAGE_SURVIVAL, .mRow = 0, .mCol = 0, .mChallengeName = "[SURVIVAL_DAY_NORMAL]" },
@@ -115,6 +119,11 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 {
 	mLockShakeX = 0;
 	mLockShakeY = 0;
+	mScrollAmount = 0;
+	mScrollPosition = 0;
+	mMaxScrollPosition = 0;
+	mButtonYStartOffset = 0;
+	mButtonYOffset = 0;
 	mPageIndex = thePage;
 	mApp = theApp;
 	mClip = false;
@@ -136,7 +145,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mBackButton->mTextDownOffsetY = 1;
 	mBackButton->SetLabelColor(Color(42, 42, 90));
 	mBackButton->SetLabelHiliteColor(Color(42, 42, 90));
-	mBackButton->Resize(18, 568, 111, 26);
+	mBackButton->Resize(18 + BOARD_OFFSET_X, 568 + BOARD_OFFSET_Y, 111, 26);
 
 	for (int aPageIdx = CHALLENGE_PAGE_SURVIVAL; aPageIdx < MAX_CHALLANGE_PAGES; aPageIdx++)
 	{
@@ -153,22 +162,18 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 		aPageButton->SetFont(Sexy::FONT_BRIANNETOD12);
 		aPageButton->SetLabelColor(Color(255, 240, 0));
 		aPageButton->SetLabelHiliteColor(Color(220, 220, 0));
-		aPageButton->Resize(200 + 100 * aPageIdx, 540, 100, 75);
+		aPageButton->Resize(200 + 100 * aPageIdx + BOARD_OFFSET_X, 540 + BOARD_OFFSET_Y, 100, 75);
 		if (!ShowPageButtons() || aPageIdx == CHALLENGE_PAGE_SURVIVAL || aPageIdx == CHALLENGE_PAGE_PUZZLE)
 			aPageButton->mVisible = false;
 	}
 
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
 	{
-		const ChallengeDefinition& aChlDef = GetChallengeDefinition(aChallengeMode);
 		mChallengeButtons[aChallengeMode] = std::make_unique<ButtonWidget>(ChallengeScreen::ChallengeScreen_Mode + aChallengeMode, this);
 		ButtonWidget* aChallengeButton = mChallengeButtons[aChallengeMode].get();
 		aChallengeButton->mDoFinger = true;
 		aChallengeButton->mFrameNoDraw = true;
-		if (aChlDef.mPage == CHALLENGE_PAGE_CHALLENGE || aChlDef.mPage == CHALLENGE_PAGE_LIMBO || aChlDef.mPage == CHALLENGE_PAGE_PUZZLE)
-			aChallengeButton->Resize(38 + aChlDef.mCol * 155, 93 + aChlDef.mRow * 119, 104, 115);
-		else
-			aChallengeButton->Resize(38 + aChlDef.mCol * 155, 125 + aChlDef.mRow * 145, 104, 115);
+		aChallengeButton->Resize(0, 0, 104, cButtonHeight);
 		if (MoreTrophiesNeeded(aChallengeMode))
 		{
 			aChallengeButton->mDoFinger = false;
@@ -208,6 +213,11 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 			mApp->mPlayerInfo->mHasNewIZombie = false;
 		}
 	}
+
+	mSlider = std::make_unique<Slider>(Sexy::IMAGE_OPTIONS_SLIDERSLOT, Sexy::IMAGE_OPTIONS_SLIDERKNOB2, 0, this);
+	mSlider->mHorizontal = false;
+	mSlider->mVisible = false;
+	mSlider->Resize(775 + BOARD_OFFSET_X, cChallengeRect.mY, 20, cChallengeRect.mHeight);
 }
 
 ChallengeScreen::~ChallengeScreen() = default;
@@ -361,6 +371,8 @@ bool ChallengeScreen::ShowPageButtons()
 
 void ChallengeScreen::UpdateButtons()
 {
+	mScrollPosition = 0;
+	mScrollAmount = 0;
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
 		mChallengeButtons[aChallengeMode]->mVisible = GetChallengeDefinition(aChallengeMode).mPage == mPageIndex;
 	for (int aPage = 0; aPage < MAX_CHALLANGE_PAGES; aPage++)
@@ -397,7 +409,12 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 	ButtonWidget* aChallengeButton = mChallengeButtons[theChallengeIndex].get();
 	if (aChallengeButton->mVisible)
 	{
+		aChallengeButton->mMouseVisible = cChallengeRect.Contains(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
 		const ChallengeDefinition& aDef = GetChallengeDefinition(theChallengeIndex);
+		aChallengeButton->mX = 38 + aDef.mCol * 155 + BOARD_OFFSET_X;
+		mButtonYStartOffset = cChallengeRect.mY + (aDef.mPage == CHALLENGE_PAGE_SURVIVAL ? 34 : 2);
+		mButtonYOffset = cButtonHeight + (aDef.mPage == CHALLENGE_PAGE_SURVIVAL ? 30 : 2);
+		aChallengeButton->mY = mButtonYStartOffset + aDef.mRow * mButtonYOffset - mScrollPosition;
 		int aPosX = aChallengeButton->mX;
 		int aPosY = aChallengeButton->mY;
 		if (aChallengeButton->mIsDown)
@@ -430,11 +447,17 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 
 			if (mPageIndex == CHALLENGE_PAGE_SURVIVAL)
 			{
+				g->SetClipRect(cChallengeRect);
+				g->SetScale(0.5f, 0.5f, aPosX + 13, aPosY + 4);
 				g->DrawImageCel(Sexy::IMAGE_SURVIVAL_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				g->SetScale(1.0f, 1.0f, aPosX + 13, aPosY + 4);
 			}
 			else
 			{
+				g->SetClipRect(cChallengeRect);
+				g->SetScale(0.5f, 0.5f, aPosX + 13, aPosY + 4);
 				g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				g->SetScale(1.0f, 1.0f, aPosX + 13, aPosY + 4);
 			}
 
 			// draw the button frame
@@ -588,36 +611,45 @@ void ChallengeScreen::Draw(Graphics* g)
 	std::string aTitleString =
 		mPageIndex == CHALLENGE_PAGE_SURVIVAL ? "[PICK_AREA]" :
 		mPageIndex == CHALLENGE_PAGE_PUZZLE ? "[SCARY_POTTER]" : "[PICK_CHALLENGE]";
-	PvzpDrawString(g, aTitleString, 400, 58, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
+	PvzpDrawString(g, aTitleString, 400 + BOARD_OFFSET_X, 58 + BOARD_OFFSET_Y, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	int aTrophiesHard = mApp->GetNumTrophiesHard(mPageIndex);
 	int aTrophiesGot = mApp->GetNumTrophies(mPageIndex);
 	int aTrophiesTotal = mPageIndex == CHALLENGE_PAGE_SURVIVAL ? 10 : mPageIndex == CHALLENGE_PAGE_CHALLENGE ? 20 : mPageIndex == CHALLENGE_PAGE_PUZZLE ? 18 : 0;
 	if (aTrophiesHard > 0)
 	{
-		PvzpDrawImageScaledF(g, Sexy::IMAGE_DIAMOND_TROPHY, 718, 26, 0.5f, 0.5f);
+		PvzpDrawImageScaledF(g, Sexy::IMAGE_DIAMOND_TROPHY, 718 + BOARD_ADDITIONAL_WIDTH, 26 + BOARD_OFFSET_Y, 0.5f, 0.5f);
 		std::string aTrophyStringHard = std::format("{}/{}", aTrophiesHard, aTrophiesTotal);
-		PvzpDrawString(g, aTrophyStringHard, 739, 73, Sexy::FONT_DWARVENTODCRAFT15, Color(0, 220, 220), DS_ALIGN_CENTER);
+		PvzpDrawString(g, aTrophyStringHard, 739 + BOARD_ADDITIONAL_WIDTH, 73 + BOARD_OFFSET_Y, Sexy::FONT_DWARVENTODCRAFT15, Color(0, 220, 220), DS_ALIGN_CENTER);
 
-		PvzpDrawImageScaledF(g, Sexy::IMAGE_TROPHY, 33, 26, 0.5f, 0.5f);
+		PvzpDrawImageScaledF(g, Sexy::IMAGE_TROPHY, 33 + BOARD_ADDITIONAL_WIDTH, 26 + BOARD_OFFSET_Y, 0.5f, 0.5f);
 		if (aTrophiesTotal > 0)
 		{
 			std::string aTrophyStringGold = std::format("{}/{}", aTrophiesGot, aTrophiesTotal);
-			PvzpDrawString(g, aTrophyStringGold, 54, 73, Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
+			PvzpDrawString(g, aTrophyStringGold, 54 + BOARD_ADDITIONAL_WIDTH, 73 + BOARD_OFFSET_Y, Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
 		}
 	}
 	else
 	{
-		PvzpDrawImageScaledF(g, Sexy::IMAGE_TROPHY, 718, 26, 0.5f, 0.5f);
+		PvzpDrawImageScaledF(g, Sexy::IMAGE_TROPHY, 718 + BOARD_ADDITIONAL_WIDTH, 26 + BOARD_OFFSET_Y, 0.5f, 0.5f);
 		if (aTrophiesTotal > 0)
 		{
 			std::string aTrophyString = std::format("{}/{}", aTrophiesGot, aTrophiesTotal);
-			PvzpDrawString(g, aTrophyString, 739, 73, Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
+			PvzpDrawString(g, aTrophyString, 739 + BOARD_ADDITIONAL_WIDTH, 73 + BOARD_OFFSET_Y, Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
 		}
 	}
 
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
 		DrawButton(g, aChallengeMode);
+
+	int aHighestRow = 0;
+	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
+	{
+		const ChallengeDefinition& aDef = GetChallengeDefinition(aChallengeMode);
+		if (aDef.mRow >= aHighestRow && aDef.mPage == mPageIndex)
+			aHighestRow = aDef.mRow;
+	}
+	mMaxScrollPosition = std::max(0, (aHighestRow * mButtonYOffset) + cButtonHeight + (mButtonYStartOffset - cChallengeRect.mY) - cChallengeRect.mHeight);
 
 	mToolTip->Draw(g);
 }
@@ -626,6 +658,10 @@ void ChallengeScreen::Update()
 {
 	Widget::Update();
 	UpdateToolTip();
+	mScrollPosition = std::clamp(mScrollPosition + mScrollAmount * (mBaseScrollSpeed + std::abs(mScrollAmount) * mScrollAccel), 0.0f, mMaxScrollPosition);
+	mScrollAmount *= (1.0f - mScrollAccel);
+	mSlider->SetValue(mMaxScrollPosition > 0 ? mScrollPosition / mMaxScrollPosition : 0.0);
+	mSlider->mVisible = mMaxScrollPosition != 0;
 
 	if (mUnlockStateCounter > 0) mUnlockStateCounter--;
 	if (mUnlockState == UNLOCK_SHAKING)
@@ -660,6 +696,7 @@ void ChallengeScreen::AddedToManager(WidgetManager* theWidgetManager)
 	AddWidget(mBackButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mPageButton) AddWidget(aButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mChallengeButtons) AddWidget(aButton.get());
+	AddWidget(mSlider.get());
 }
 
 void ChallengeScreen::RemovedFromManager(WidgetManager* theWidgetManager)
@@ -668,6 +705,7 @@ void ChallengeScreen::RemovedFromManager(WidgetManager* theWidgetManager)
 	RemoveWidget(mBackButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mPageButton) RemoveWidget(aButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mChallengeButtons) RemoveWidget(aButton.get());
+	RemoveWidget(mSlider.get());
 }
 
 void ChallengeScreen::ButtonPress([[maybe_unused]] int theId)
@@ -800,4 +838,15 @@ void ChallengeScreen::MouseDown(int x, int y, int theClickCount)
 		mLimboPageUnlocked = true;
 		UpdateButtons();
 	}
+}
+
+void ChallengeScreen::MouseWheel(int theDelta)
+{
+	mScrollAmount -= mBaseScrollSpeed * theDelta;
+	mScrollAmount -= mScrollAmount * mScrollAccel;
+}
+
+void ChallengeScreen::SliderVal([[maybe_unused]] int theId, double theVal)
+{
+	mScrollPosition = theVal * mMaxScrollPosition;
 }

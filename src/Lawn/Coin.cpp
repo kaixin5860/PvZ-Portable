@@ -612,8 +612,8 @@ void Coin::UpdateCollected()
 	}
 	else if (IsMoney())
 	{
-		aDestX = 39;
-		aDestY = 558;
+		aDestX = 57 - 18;
+		aDestY = BOARD_HEIGHT - Sexy::IMAGE_COINBANK->GetHeight() - 1 - 10;
 
 		if (mApp->GetDialog(static_cast<int>(Dialogs::DIALOG_STORE)))
 		{
@@ -622,12 +622,12 @@ void Coin::UpdateCollected()
 		}
 		else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mCrazyDaveState != CrazyDaveState::CRAZY_DAVE_OFF)
 		{
-			aDestX = 442;
+			aDestX = BOARD_WIDTH - 350 - mBoard->mX - 2;
 		}
 	}
 	else if (IsPresentWithAdvice())
 	{
-		aDestX = 35;
+		aDestX = 35 + BOARD_ADDITIONAL_WIDTH;
 		aDestY = 487;
 	}
 	else if(mType == CoinType::COIN_AWARD_PRESENT || mType == CoinType::COIN_PRESENT_PLANT)
@@ -651,8 +651,8 @@ void Coin::UpdateCollected()
 	}
 	else
 	{
-		aDestX = 400 - mWidth / 2;
-		aDestY = 200 - mHeight / 2;
+		aDestX = 400 - mWidth / 2 + BOARD_ADDITIONAL_WIDTH;
+		aDestY = 200 - mHeight / 2 + BOARD_OFFSET_Y;
 		mDisappearCounter++;
 	}
 

@@ -35,6 +35,7 @@
 #include "Projectile.h"
 #include "Coin.h"
 #include "LawnMower.h"
+#include "Bush.h"
 #include "GridItem.h"
 
 using namespace Sexy;
@@ -133,6 +134,8 @@ public:
 	DataArray<Projectile>			mProjectiles;
 	DataArray<Coin>					mCoins;
 	DataArray<LawnMower>			mLawnMowers;
+	DataArray<Bush>					mBushes;
+	Bush*							mBushList[MAX_GRID_SIZE_Y];
 	DataArray<GridItem>				mGridItems;
 	std::unique_ptr<CursorObject>		mCursorObject;
 	std::unique_ptr<CursorPreview>		mCursorPreview;
@@ -315,6 +318,9 @@ public:
 	bool					StageIsNight();
 	bool					StageHasPool();
 	bool					StageHas6Rows();
+	bool					StageHasBushes();
+	void					AddBushes();
+	void					AnimateBush(int theRow);
 	bool					StageHasFog();
 	bool					StageIsDayWithoutPool();
 	bool					StageIsDayWithPool();

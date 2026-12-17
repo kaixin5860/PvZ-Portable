@@ -89,12 +89,12 @@ constexpr int ZOMBATAR_START_TEXT_Y = 185;
 constexpr int ZOMBATAR_START_TEXT_WIDTH = 500;
 constexpr int ZOMBATAR_START_TEXT_HEIGHT = 100;
 
-constexpr int ZOMBATAR_BACK_X = 278;
-constexpr int ZOMBATAR_BACK_Y = 528;
+constexpr int ZOMBATAR_BACK_X = 205;
+constexpr int ZOMBATAR_BACK_Y = 572;
 constexpr int ZOMBATAR_VIEW_X = 65;
 constexpr int ZOMBATAR_VIEW_Y = 472;
-constexpr int ZOMBATAR_FINISHED_X = 445;
-constexpr int ZOMBATAR_FINISHED_Y = 472;
+constexpr int ZOMBATAR_FINISHED_X = 472;
+constexpr int ZOMBATAR_FINISHED_Y = 482;
 constexpr int ZOMBATAR_ACCEPT_X = 155;
 constexpr int ZOMBATAR_CONFIRM_BACK_X = 385;
 constexpr int ZOMBATAR_CONFIRM_BTN_Y = 345;
@@ -124,6 +124,11 @@ constexpr int ZOMBATAR_LIST_DELETE_RECT_X = 346;
 constexpr int ZOMBATAR_LIST_DELETE_RECT_Y = 146;
 constexpr int ZOMBATAR_LIST_DELETE_RECT_WIDTH = 60;
 constexpr int ZOMBATAR_LIST_DELETE_RECT_HEIGHT = 20;
+
+constexpr int ZOMBATAR_CONTENT_WIDTH = 800;
+constexpr int ZOMBATAR_CONTENT_HEIGHT = 600;
+constexpr int ZOMBATAR_CONTENT_X = (BOARD_WIDTH - ZOMBATAR_CONTENT_WIDTH) / 2;
+constexpr int ZOMBATAR_CONTENT_Y = (BOARD_HEIGHT - ZOMBATAR_CONTENT_HEIGHT) / 2;
 
 constexpr int ZOMBATAR_AVATAR_GROUND_X = 600;
 constexpr int ZOMBATAR_AVATAR_GROUND_Y = 300;
@@ -292,44 +297,44 @@ ZombatarWidget::ZombatarWidget(GameSelector* theGameSelector)
 	mBackButton = MakeNewButton(ZOMBATAR_BTN_BACK, this, "", nullptr,
 		IMAGE_BLANK, IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT, IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT);
 	{
-		int aBackW = IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT ? IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mWidth : 98;
-		int aBackH = IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT ? IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mHeight : 26;
-		mBackButton->Resize(ZOMBATAR_BACK_X, ZOMBATAR_BACK_Y, aBackW, aBackH);
+		int aBackW = 336;
+		int aBackH = 59;
+		mBackButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_BACK_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_BACK_Y, aBackW, aBackH);
 	}
 
 	mViewButton = MakeNewButton(ZOMBATAR_BTN_VIEW, this, "", nullptr,
 		IMAGE_ZOMBATAR_VIEW_BUTTON, IMAGE_ZOMBATAR_VIEW_BUTTON_HIGHLIGHT, nullptr);
-	mViewButton->Resize(ZOMBATAR_VIEW_X, ZOMBATAR_VIEW_Y, 115, 26);
+	mViewButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_VIEW_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_VIEW_Y, 115, 26);
 
 	mFinishedButton = MakeNewButton(ZOMBATAR_BTN_FINISHED, this, "", nullptr,
 		IMAGE_ZOMBATAR_FINISHED_BUTTON, IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT, nullptr);
-	mFinishedButton->Resize(ZOMBATAR_FINISHED_X, ZOMBATAR_FINISHED_Y, 103, 26);
+	mFinishedButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_FINISHED_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_FINISHED_Y, 103, 26);
 
 	mNewButton = MakeNewButton(ZOMBATAR_BTN_NEW, this, "", nullptr,
 		IMAGE_ZOMBATAR_NEWZOMBIE_BUTTON, IMAGE_ZOMBATAR_NEWZOMBIE_BUTTON_HIGHLIGHT, nullptr);
-	mNewButton->Resize(ZOMBATAR_NEW_X, ZOMBATAR_NEW_Y, 234, 39);
+	mNewButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_NEW_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_NEW_Y, 234, 39);
 
 	mConfirmBackButton = MakeNewButton(ZOMBATAR_BTN_CONFIRM_BACK, this, "", nullptr,
 		IMAGE_ZOMBATAR_BACK_BUTTON, IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT, nullptr);
-	mConfirmBackButton->Resize(ZOMBATAR_CONFIRM_BACK_X, ZOMBATAR_CONFIRM_BTN_Y, 98, 26);
+	mConfirmBackButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_CONFIRM_BACK_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_CONFIRM_BTN_Y, 98, 26);
 
 	mPrevPortraitButton = MakeNewButton(ZOMBATAR_BTN_PREV_PORTRAIT, this, "", nullptr,
 		IMAGE_ZOMBATAR_PREV_BUTTON, IMAGE_ZOMBATAR_PREV_BUTTON_HIGHLIGHT, nullptr);
-	mPrevPortraitButton->Resize(ZOMBATAR_PREV_PORTRAIT_X, ZOMBATAR_PORTRAIT_BTN_Y, 33, 38);
+	mPrevPortraitButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_PREV_PORTRAIT_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_PORTRAIT_BTN_Y, 33, 38);
 
 	mNextPortraitButton = MakeNewButton(ZOMBATAR_BTN_NEXT_PORTRAIT, this, "", nullptr,
 		IMAGE_ZOMBATAR_NEXT_BUTTON, IMAGE_ZOMBATAR_NEXT_BUTTON_HIGHLIGHT, nullptr);
-	mNextPortraitButton->Resize(ZOMBATAR_NEXT_PORTRAIT_X, ZOMBATAR_PORTRAIT_BTN_Y, 33, 38);
+	mNextPortraitButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_NEXT_PORTRAIT_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_PORTRAIT_BTN_Y, 33, 38);
 
 	mPrevPageButton = MakeNewButton(ZOMBATAR_BTN_PREV_PAGE, this, "", nullptr,
 		IMAGE_ZOMBATAR_PREV_BUTTON, IMAGE_ZOMBATAR_PREV_BUTTON_HIGHLIGHT, nullptr);
-	mPrevPageButton->Resize(ZOMBATAR_PREV_PAGE_X, ZOMBATAR_PAGE_BTN_Y, 33, 38);
+	mPrevPageButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_PREV_PAGE_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_PAGE_BTN_Y, 33, 38);
 
 	mNextPageButton = MakeNewButton(ZOMBATAR_BTN_NEXT_PAGE, this, "", nullptr,
 		IMAGE_ZOMBATAR_NEXT_BUTTON, IMAGE_ZOMBATAR_NEXT_BUTTON_HIGHLIGHT, nullptr);
-	mNextPageButton->Resize(ZOMBATAR_NEXT_PAGE_X, ZOMBATAR_PAGE_BTN_Y, 33, 38);
+	mNextPageButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_NEXT_PAGE_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_PAGE_BTN_Y, 33, 38);
 
-	Resize(800, 0, BOARD_WIDTH, BOARD_HEIGHT);
+	Resize(BOARD_WIDTH, 0, BOARD_WIDTH, BOARD_HEIGHT);
 	ResetDraft();
 	UpdateButtonState();
 }
@@ -396,8 +401,8 @@ void ZombatarWidget::Update()
 		int aBtnW = IMAGE_ZOMBATAR_FINISHED_BUTTON ? IMAGE_ZOMBATAR_FINISHED_BUTTON->mWidth : 103;
 		int aBtnH = IMAGE_ZOMBATAR_FINISHED_BUTTON ? IMAGE_ZOMBATAR_FINISHED_BUTTON->mHeight : 26;
 		mFinishedButton->Resize(
-			PvzpAnimateCurve(ZOMBATAR_TRANSITION_TICKS, 0, mTransitionTimer, aFromX, aToX, PvzpCurves::CURVE_LINEAR),
-			PvzpAnimateCurve(ZOMBATAR_TRANSITION_TICKS, 0, mTransitionTimer, aFromY, aToY, PvzpCurves::CURVE_LINEAR),
+			ZOMBATAR_CONTENT_X + PvzpAnimateCurve(ZOMBATAR_TRANSITION_TICKS, 0, mTransitionTimer, aFromX, aToX, PvzpCurves::CURVE_LINEAR),
+			ZOMBATAR_CONTENT_Y + PvzpAnimateCurve(ZOMBATAR_TRANSITION_TICKS, 0, mTransitionTimer, aFromY, aToY, PvzpCurves::CURVE_LINEAR),
 			aBtnW, aBtnH);
 		if (mTransitionTimer <= 0)
 		{
@@ -976,6 +981,9 @@ void ZombatarWidget::Draw(Graphics* g)
 	if (!mApp->mPlayerInfo || mX >= BOARD_WIDTH)
 		return;
 
+	g->PushState();
+	g->TranslateF(ZOMBATAR_CONTENT_X, ZOMBATAR_CONTENT_Y);
+
 	DrawMainBackground(g);
 	DrawAvatarBox(g);
 	if (mState != ZOMBATAR_STATE_LIST)
@@ -991,11 +999,14 @@ void ZombatarWidget::Draw(Graphics* g)
 
 	if (IMAGE_ZOMBATAR_DISPLAY_WINDOW)
 		g->DrawImage(IMAGE_ZOMBATAR_DISPLAY_WINDOW, 5, 0);
+
+	g->PopState();
 }
 
 void ZombatarWidget::DrawMainBackground(Graphics* g)
 {
-	g->DrawImage(IMAGE_ZOMBATAR_MAIN_BG, 0, 0);
+	if (IMAGE_ZOMBATAR_MAIN_BG)
+		g->DrawImage(IMAGE_ZOMBATAR_MAIN_BG, -ZOMBATAR_CONTENT_X, -ZOMBATAR_CONTENT_Y, BOARD_WIDTH, BOARD_HEIGHT);
 }
 
 void ZombatarWidget::DrawList(Graphics* g)
@@ -1273,22 +1284,22 @@ void ZombatarWidget::UpdateButtonState()
 	mFinishedButton->mDisabled = aCreate && !CanSaveNewHead();
 
 	if (aConfirm)
-		mFinishedButton->Resize(ZOMBATAR_ACCEPT_X, ZOMBATAR_CONFIRM_BTN_Y, 103, 26);
+		mFinishedButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_ACCEPT_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_CONFIRM_BTN_Y, 103, 26);
 	else if (aCreate)
-		mFinishedButton->Resize(ZOMBATAR_FINISHED_X, ZOMBATAR_FINISHED_Y, 103, 26);
+		mFinishedButton->Resize(ZOMBATAR_CONTENT_X + ZOMBATAR_FINISHED_X, ZOMBATAR_CONTENT_Y + ZOMBATAR_FINISHED_Y, 103, 26);
 }
 
 void ZombatarWidget::MouseMove(int x, int y)
 {
-	mMouseX = x;
-	mMouseY = y;
+	mMouseX = x - ZOMBATAR_CONTENT_X;
+	mMouseY = y - ZOMBATAR_CONTENT_Y;
 	mHoverGridCell = -1;
 	mHoverColorCell = -1;
 	mHoverTab = -1;
 
 	if (mState == ZOMBATAR_STATE_LIST)
 	{
-		mDeleteHover = Rect(ZOMBATAR_LIST_DELETE_RECT_X, ZOMBATAR_LIST_DELETE_RECT_Y, ZOMBATAR_LIST_DELETE_RECT_WIDTH, ZOMBATAR_LIST_DELETE_RECT_HEIGHT).Contains(x, y);
+		mDeleteHover = Rect(ZOMBATAR_LIST_DELETE_RECT_X, ZOMBATAR_LIST_DELETE_RECT_Y, ZOMBATAR_LIST_DELETE_RECT_WIDTH, ZOMBATAR_LIST_DELETE_RECT_HEIGHT).Contains(mMouseX, mMouseY);
 		return;
 	}
 
@@ -1297,7 +1308,7 @@ void ZombatarWidget::MouseMove(int x, int y)
 
 	for (int i = 0; i < NUM_ZOMBATAR_PAGES; i++)
 	{
-		if (GetCategoryRect(i).Contains(x, y))
+		if (GetCategoryRect(i).Contains(mMouseX, mMouseY))
 		{
 			mHoverTab = i;
 			break;
@@ -1307,13 +1318,13 @@ void ZombatarWidget::MouseMove(int x, int y)
 	int aItemCount = GetSubPageItemCount();
 	for (int i = 0; i < aItemCount; i++)
 	{
-		if (GetItemHitRect(i).Contains(x, y))
+		if (GetItemHitRect(i).Contains(mMouseX, mMouseY))
 		{
 			mHoverGridCell = i;
 			break;
 		}
 	}
-	if (mHoverGridCell < 0 && PageAllowsNone() && GetItemHitRect(aItemCount).Contains(x, y))
+	if (mHoverGridCell < 0 && PageAllowsNone() && GetItemHitRect(aItemCount).Contains(mMouseX, mMouseY))
 		mHoverGridCell = aItemCount;
 
 	if (PageAllowsColors())
@@ -1321,7 +1332,7 @@ void ZombatarWidget::MouseMove(int x, int y)
 		int aColorCount = mPage == ZOMBATAR_PAGE_SKIN ? ZOMBATAR_SKIN_COLOR_COUNT : ZOMBATAR_PART_COLOR_COUNT;
 		for (int i = 0; i < aColorCount; i++)
 		{
-			if (GetColorRect(i).Contains(x, y))
+			if (GetColorRect(i).Contains(mMouseX, mMouseY))
 			{
 				mHoverColorCell = i;
 				break;
@@ -1394,6 +1405,9 @@ void ZombatarWidget::MouseUp(int x, int y)
 {
 	if (!mApp->mPlayerInfo)
 		return;
+
+	x -= ZOMBATAR_CONTENT_X;
+	y -= ZOMBATAR_CONTENT_Y;
 
 	if (mState == ZOMBATAR_STATE_CREATE)
 	{

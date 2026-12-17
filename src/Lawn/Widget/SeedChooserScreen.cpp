@@ -67,13 +67,15 @@ SeedChooserScreen::SeedChooserScreen()
 	mStartButton->mOverOverlayImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
 	mStartButton->SetFont(Sexy::FONT_DWARVENTODCRAFT18YELLOW);
 	mStartButton->SetLabelHiliteColor(Color::White);
-	mStartButton->Resize(154, 545, 156, 42);
+	mStartButton->Resize(154, 545 + SEED_CHOOSER_EXTRA_HEIGHT, 156, 42);
 	mStartButton->mTextOffsetY = -1;
 	EnableStartButton(false);
 
+	int aButtonOffsetX = BOARD_ADDITIONAL_WIDTH * 2;
+
 	mMenuButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Menu);
 	mMenuButton->SetLabel("[MENU_BUTTON]");
-	mMenuButton->Resize(681, -10, 117, 46);
+	mMenuButton->Resize(681 + aButtonOffsetX, -10, 117, 46);
 	mMenuButton->mDrawStoneButton = true;
 
 	mRandomButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Random);
@@ -84,7 +86,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mRandomButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mRandomButton->SetLabelColor(Color(255, 240, 0));
 	mRandomButton->SetLabelHiliteColor(Color(200, 200, 255));
-	mRandomButton->Resize(332, 546, 100, 30);
+	mRandomButton->Resize(332, 546 + SEED_CHOOSER_EXTRA_HEIGHT, 100, 30);
 	if (!mApp->mCheatKeys)
 	{
 		mRandomButton->mBtnNoDraw = true;
@@ -105,7 +107,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mViewLawnButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mViewLawnButton->SetLabelColor(aBtnColor);
 	mViewLawnButton->SetLabelHiliteColor(aBtnColor);
-	mViewLawnButton->Resize(22, 561, aImageWidth, aImageHeight);
+	mViewLawnButton->Resize(22, 561 + SEED_CHOOSER_EXTRA_HEIGHT, aImageWidth, aImageHeight);
 	mViewLawnButton->mParentWidget = this;
 	mViewLawnButton->mTextOffsetY = 1;
 	if (!mBoard->mCutScene->IsSurvivalRepick())
@@ -122,7 +124,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mAlmanacButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mAlmanacButton->SetLabelColor(aBtnColor);
 	mAlmanacButton->SetLabelHiliteColor(aBtnColor);
-	mAlmanacButton->Resize(560, 572, aImageWidth, aImageHeight);
+	mAlmanacButton->Resize(560 + aButtonOffsetX, 572 + SEED_CHOOSER_EXTRA_HEIGHT, aImageWidth, aImageHeight);
 	mAlmanacButton->mParentWidget = this;
 	mAlmanacButton->mTextOffsetY = 1;
 
@@ -134,7 +136,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mStoreButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mStoreButton->SetLabelColor(aBtnColor);
 	mStoreButton->SetLabelHiliteColor(aBtnColor);
-	mStoreButton->Resize(680, 572, aImageWidth, aImageHeight);
+	mStoreButton->Resize(680 + aButtonOffsetX, 572 + SEED_CHOOSER_EXTRA_HEIGHT, aImageWidth, aImageHeight);
 	mStoreButton->mParentWidget = this;
 	mStoreButton->mTextOffsetY = 1;
 
@@ -143,7 +145,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mImitaterButton->mOverImage = Sexy::IMAGE_IMITATERSEED;
 	mImitaterButton->mDownImage = Sexy::IMAGE_IMITATERSEED;
 	mImitaterButton->mDisabledImage = Sexy::IMAGE_IMITATERSEEDDISABLED;
-	mImitaterButton->Resize(464, 515, Sexy::IMAGE_IMITATERSEED->mWidth, Sexy::IMAGE_IMITATERSEED->mHeight);
+	mImitaterButton->Resize(464, 515 + SEED_CHOOSER_EXTRA_HEIGHT, Sexy::IMAGE_IMITATERSEED->mWidth, Sexy::IMAGE_IMITATERSEED->mHeight);
 	mImitaterButton->mParentWidget = this;
 
 	mRestoreButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Restore);
@@ -357,7 +359,7 @@ void SeedChooserScreen::Draw(Graphics* g)
 	g->DrawImage(Sexy::IMAGE_SEEDCHOOSER_BACKGROUND, 0, 87);
 	if (mApp->HasSeedType(SEED_IMITATER))
 	{
-		g->DrawImage(Sexy::IMAGE_SEEDCHOOSER_IMITATERADDON, 459, 503);
+		g->DrawImage(Sexy::IMAGE_SEEDCHOOSER_IMITATERADDON, 459, 503 + SEED_CHOOSER_EXTRA_HEIGHT);
 	}
 	// the localization key name is wrong
 	PvzpDrawString(g, "[CHOOSE_YOUR_PLANTS]", 229, 110, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
@@ -446,8 +448,8 @@ void SeedChooserScreen::Draw(Graphics* g)
 	bool aShowHardMode = mBoard ? mBoard->mHardModeAtLevelStart : mApp->mHardMode;
 	if (aShowHardMode)
 	{
-		int aHardModeX = 666;
-		int aHardModeY = 565;
+		int aHardModeX = 666 + BOARD_ADDITIONAL_WIDTH * 2;
+		int aHardModeY = 565 + SEED_CHOOSER_EXTRA_HEIGHT;
 		if (!mApp->CanShowAlmanac() && !mApp->CanShowStore())
 		{
 			aHardModeY = aHardModeY + 20;
@@ -463,7 +465,7 @@ void SeedChooserScreen::UpdateViewLawn()
 	if (mViewLawnTime == 100) mBoard->DisplayAdviceAgain("[CLICK_TO_CONTINUE]", MESSAGE_STYLE_HINT_STAY, ADVICE_CLICK_TO_CONTINUE);
 	else if (mViewLawnTime == 251) mViewLawnTime = 250;
 
-	int aBoardX = BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth;
+	int aBoardX = BOARD_IMAGE_WIDTH_OFFSET + BOARD_ADDITIONAL_WIDTH - mApp->mWidth;
 	int aSeedChooserY = SEED_CHOOSER_OFFSET_Y - Sexy::IMAGE_SEEDCHOOSER_BACKGROUND->mHeight;
 	if (mViewLawnTime <= 100)
 	{
@@ -1153,13 +1155,13 @@ void SeedChooserScreen::UpdateImitaterButton()
 	if (mApp->HasSeedType(SEED_IMITATER))
 	{
 		int restoreX = 464;
-		int restoreY = 455;
+		int restoreY = 455 + SEED_CHOOSER_EXTRA_HEIGHT;
 		mRestoreButton->Resize(restoreX, restoreY, 45, 48);
 	}
 	else
 	{
 		int restoreX = 464;
-		int restoreY = 552;
+		int restoreY = 552 + SEED_CHOOSER_EXTRA_HEIGHT;
 		mRestoreButton->Resize(restoreX, restoreY, 45, 48);
 	}
 }

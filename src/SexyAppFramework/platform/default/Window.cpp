@@ -186,6 +186,17 @@ void SexyAppBase::MakeWindow()
 		}
 	}
 
+	if (mIsWindowed && mWindow && mEnableWindowAspect)
+	{
+		int aWindowWidth, aWindowHeight;
+		if (SDL_GetWindowSize(mWindow.get(), &aWindowWidth, &aWindowHeight) && aWindowHeight > 0)
+		{
+			int aTargetWidth = aWindowHeight * mWidth / mHeight;
+			if (aTargetWidth > 0 && aTargetWidth != aWindowWidth)
+				SDL_SetWindowSize(mWindow.get(), aTargetWidth, aWindowHeight);
+		}
+	}
+
 	if (mGLInterface == nullptr)
 	{
 		mGLInterface = std::make_unique<GLInterface>(this);

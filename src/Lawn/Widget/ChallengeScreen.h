@@ -24,6 +24,8 @@
 
 #include "../../ConstEnums.h"
 #include "widget/Dialog.h"
+#include "widget/Slider.h"
+#include "widget/SliderListener.h"
 #include <array>
 #include <memory>
 using namespace Sexy;
@@ -33,7 +35,7 @@ constexpr const int NUM_CHALLENGE_MODES = static_cast<int>(GameMode::NUM_GAME_MO
 class LawnApp;
 class ToolTipWidget;
 class NewLawnButton;
-class ChallengeScreen : public Widget, public ButtonListener
+class ChallengeScreen : public Widget, public ButtonListener, public Sexy::SliderListener
 {
 private:
 	enum
@@ -59,6 +61,14 @@ public:
 	bool                        mLimboPageUnlocked;
 	int                         mClickCount;
 	uint                        mLastClickUpdateCnt;
+	float                       mScrollPosition;
+	float                       mScrollAmount;
+	const float                 mBaseScrollSpeed = 1.5f;
+	const float                 mScrollAccel = 0.1f;
+	float                       mMaxScrollPosition;
+	int                         mButtonYStartOffset;
+	int                         mButtonYOffset;
+	std::unique_ptr<Slider>     mSlider;
 
 public:
 	ChallengeScreen(LawnApp* theApp, ChallengePage thePage);
@@ -82,6 +92,8 @@ public:
 	void                        KeyDown(KeyCode theKey) override;
 	void                        UpdateToolTip();
 	void                        MouseDown(int x, int y, int theClickCount) override;
+	void                        MouseWheel(int theDelta) override;
+	void                        SliderVal(int theId, double theVal) override;
 //  virtual void                KeyChar(char theChar);
 
 	bool             IsScaryPotterLevel(GameMode theGameMode);
