@@ -309,10 +309,10 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		if (mApp->Is3DAccelerated())
 		{
 			g->SetClipRect(475, 0, 397, 500);
-			g->mTransY -= 145;
+			g->mTransY -= 85;
 			g->mTransX += BOARD_ADDITIONAL_WIDTH;
 			mApp->mPoolEffect->PoolEffectDraw(g, aNight);
-			g->mTransY += 145;
+			g->mTransY += 85;
 			g->mTransX -= BOARD_ADDITIONAL_WIDTH;
 			g->ClearClipRect();
 		}
