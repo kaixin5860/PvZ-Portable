@@ -189,6 +189,8 @@ Board::Board(LawnApp* theApp)
 	mToolTip = std::make_unique<ToolTipWidget>();
 	mAdvice = std::make_unique<MessageWidget>(mApp);
 	mBackground = BackgroundType::BACKGROUND_1_DAY;
+	mRoofPoleOffset = ROOF_POLE_START;
+	mRoofTreeOffset = ROOF_TREE_START;
 	mMainCounter = 0;
 	mBoardUpdateCounter = 0;
 	mTutorialState = TutorialState::TUTORIAL_OFF;
@@ -6444,6 +6446,7 @@ void Board::DrawGameObjects(Graphics* g)
 
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_BACKDROP, MakeRenderOrder(RenderLayer::RENDER_LAYER_UI_BOTTOM, 0, 0));
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_BOTTOM_UI, aZPos);
+		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_COVER, MakeRenderOrder(RenderLayer::RENDER_LAYER_TOP, 0, 0));
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_COIN_BANK, MakeRenderOrder(RenderLayer::RENDER_LAYER_COIN_BANK, 0, 0));
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_TOP_UI, MakeRenderOrder(RenderLayer::RENDER_LAYER_UI_TOP, 0, 0));
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_SCREEN_FADE, MakeRenderOrder(RenderLayer::RENDER_LAYER_SCREEN_FADE, 0, 0));
@@ -6640,6 +6643,10 @@ void Board::DrawGameObjects(Graphics* g)
 
 		case RenderObjectType::RENDER_ITEM_BACKDROP:
 			DrawBackdrop(g);
+			break;
+
+		case RenderObjectType::RENDER_ITEM_COVER:
+			DrawCover(g);
 			break;
 
 		case RenderObjectType::RENDER_ITEM_DOOR_MASK:
@@ -7312,6 +7319,23 @@ void Board::DrawFadeOut(Graphics* g)
 	g->FillRect(0, 0, mWidth, mHeight);
 }
 
+void Board::DrawCover(Graphics* g)
+{
+	switch (mBackground)
+	{
+	case BackgroundType::BACKGROUND_5_ROOF:
+		g->DrawImage(Sexy::IMAGE_BACKGROUND5_TREES, mRoofTreeOffset, 0);
+		g->DrawImage(Sexy::IMAGE_BACKGROUND5_POLE, mRoofPoleOffset, 0);
+		break;
+	case BackgroundType::BACKGROUND_6_BOSS:
+		g->DrawImage(Sexy::IMAGE_BACKGROUND6_TREES, mRoofTreeOffset, 0);
+		g->DrawImage(Sexy::IMAGE_BACKGROUND6_POLE, mRoofPoleOffset, 0);
+		break;
+	default:
+		break;
+	}
+}
+
 void Board::DrawTopRightUI(Graphics* g)
 {
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
@@ -7329,14 +7353,6 @@ void Board::DrawTopRightUI(Graphics* g)
 		}
 	}
 
-	if (mTutorialState == TutorialState::TUTORIAL_ZEN_GARDEN_COMPLETED)
-	{
-		g->SetColorizeImages(true);
-		g->SetColor(GetFlashingColor(mMainCounter, 75));
-	}
-	mMenuButton->Draw(g);
-	g->SetColorizeImages(false);
-
 	if (mStoreButton && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
 	{
 		if (mTutorialState == TutorialState::TUTORIAL_ZEN_GARDEN_VISIT_STORE)
@@ -7346,11 +7362,6 @@ void Board::DrawTopRightUI(Graphics* g)
 		}
 		mStoreButton->Draw(g);
 		g->SetColorizeImages(false);
-	}
-
-	if (mSpeedButton && !mSpeedButton->mBtnNoDraw)
-	{
-		mSpeedButton->Draw(g);
 	}
 }
 
@@ -7585,6 +7596,19 @@ void Board::DrawUITop(Graphics* g)
 	if (StageHasFog())
 	{
 		DrawTopRightUI(g);
+	}
+
+	if (mTutorialState == TutorialState::TUTORIAL_ZEN_GARDEN_COMPLETED)
+	{
+		g->SetColorizeImages(true);
+		g->SetColor(GetFlashingColor(mMainCounter, 75));
+	}
+	mMenuButton->Draw(g);
+	g->SetColorizeImages(false);
+
+	if (mSpeedButton && !mSpeedButton->mBtnNoDraw)
+	{
+		mSpeedButton->Draw(g);
 	}
 
 	if (mTimeStopCounter > 0)

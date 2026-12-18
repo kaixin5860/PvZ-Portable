@@ -234,6 +234,8 @@ bool Sexy::ExtractDelayLoad_Background4Resources(ResourceManager* theManager)
 // DelayLoad_Background5 Resources
 Image* Sexy::IMAGE_BACKGROUND5;
 Image* Sexy::IMAGE_BACKGROUND5_GAMEOVER_MASK;
+Image* Sexy::IMAGE_BACKGROUND5_POLE;
+Image* Sexy::IMAGE_BACKGROUND5_TREES;
 
 bool Sexy::ExtractDelayLoad_Background5Resources(ResourceManager* theManager)
 {
@@ -244,6 +246,8 @@ bool Sexy::ExtractDelayLoad_Background5Resources(ResourceManager* theManager)
 	{
 		IMAGE_BACKGROUND5 = aMgr.GetImageThrow("IMAGE_BACKGROUND5");
 		IMAGE_BACKGROUND5_GAMEOVER_MASK = aMgr.GetImageThrow("IMAGE_BACKGROUND5_GAMEOVER_MASK");
+		IMAGE_BACKGROUND5_POLE = aMgr.GetImageThrow("IMAGE_BACKGROUND5_POLE");
+		IMAGE_BACKGROUND5_TREES = aMgr.GetImageThrow("IMAGE_BACKGROUND5_TREES");
 	}
 	catch (ResourceManagerException&)
 	{
@@ -255,6 +259,8 @@ bool Sexy::ExtractDelayLoad_Background5Resources(ResourceManager* theManager)
 // DelayLoad_Background6 Resources
 Image* Sexy::IMAGE_BACKGROUND6BOSS;
 Image* Sexy::IMAGE_BACKGROUND6_GAMEOVER_MASK;
+Image* Sexy::IMAGE_BACKGROUND6_POLE;
+Image* Sexy::IMAGE_BACKGROUND6_TREES;
 
 bool Sexy::ExtractDelayLoad_Background6Resources(ResourceManager* theManager)
 {
@@ -265,6 +271,8 @@ bool Sexy::ExtractDelayLoad_Background6Resources(ResourceManager* theManager)
 	{
 		IMAGE_BACKGROUND6BOSS = aMgr.GetImageThrow("IMAGE_BACKGROUND6BOSS");
 		IMAGE_BACKGROUND6_GAMEOVER_MASK = aMgr.GetImageThrow("IMAGE_BACKGROUND6_GAMEOVER_MASK");
+		IMAGE_BACKGROUND6_POLE = aMgr.GetImageThrow("IMAGE_BACKGROUND6_POLE");
+		IMAGE_BACKGROUND6_TREES = aMgr.GetImageThrow("IMAGE_BACKGROUND6_TREES");
 	}
 	catch (ResourceManagerException&)
 	{
@@ -2934,8 +2942,12 @@ void* gResources[static_cast<int>(Sexy::ResourceId::RESOURCE_ID_MAX)] =
 	&Sexy::IMAGE_FOG_SOFTWARE,
 	&Sexy::IMAGE_BACKGROUND5,
 	&Sexy::IMAGE_BACKGROUND5_GAMEOVER_MASK,
+	&Sexy::IMAGE_BACKGROUND5_POLE,
+	&Sexy::IMAGE_BACKGROUND5_TREES,
 	&Sexy::IMAGE_BACKGROUND6BOSS,
 	&Sexy::IMAGE_BACKGROUND6_GAMEOVER_MASK,
+	&Sexy::IMAGE_BACKGROUND6_POLE,
+	&Sexy::IMAGE_BACKGROUND6_TREES,
 	&Sexy::IMAGE_BACKGROUND_MUSHROOMGARDEN,
 	&Sexy::IMAGE_BACKGROUND_GREENHOUSE,
 	&Sexy::IMAGE_BACKGROUND_GREENHOUSE_OVERLAY,

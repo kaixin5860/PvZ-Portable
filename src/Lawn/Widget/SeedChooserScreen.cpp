@@ -469,6 +469,8 @@ void SeedChooserScreen::UpdateViewLawn()
 	int aSeedChooserY = SEED_CHOOSER_OFFSET_Y - Sexy::IMAGE_SEEDCHOOSER_BACKGROUND->mHeight;
 	if (mViewLawnTime <= 100)
 	{
+		mBoard->mRoofPoleOffset = PvzpAnimateCurve(0, 100, mViewLawnTime, ROOF_POLE_END, ROOF_POLE_START, CURVE_EASE_IN_OUT);
+		mBoard->mRoofTreeOffset = PvzpAnimateCurve(0, 100, mViewLawnTime, ROOF_TREE_END, ROOF_TREE_START, CURVE_EASE_IN_OUT);
 		mBoard->Move(-PvzpAnimateCurve(0, 100, mViewLawnTime, aBoardX, 0, CURVE_EASE_IN_OUT), 0);
 		Move(0, PvzpAnimateCurve(0, 40, mViewLawnTime, aSeedChooserY, SEED_CHOOSER_OFFSET_Y, CURVE_EASE_IN_OUT));
 	}
@@ -480,6 +482,8 @@ void SeedChooserScreen::UpdateViewLawn()
 	else if (mViewLawnTime <= 350)
 	{
 		mBoard->ClearAdvice(ADVICE_CLICK_TO_CONTINUE);
+		mBoard->mRoofPoleOffset = PvzpAnimateCurve(250, 350, mViewLawnTime, ROOF_POLE_START, ROOF_POLE_END, CURVE_EASE_IN_OUT);
+		mBoard->mRoofTreeOffset = PvzpAnimateCurve(250, 350, mViewLawnTime, ROOF_TREE_START, ROOF_TREE_END, CURVE_EASE_IN_OUT);
 		mBoard->Move(-PvzpAnimateCurve(250, 350, mViewLawnTime, 0, aBoardX, CURVE_EASE_IN_OUT), 0);
 		Move(0, PvzpAnimateCurve(310, 350, mViewLawnTime, SEED_CHOOSER_OFFSET_Y, aSeedChooserY, CURVE_EASE_IN_OUT));
 	}

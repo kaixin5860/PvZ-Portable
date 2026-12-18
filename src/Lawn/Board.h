@@ -179,6 +179,8 @@ public:
 	BackgroundType					mBackground;
 	int32_t							mLevel;
 	int32_t							mSodPosition;
+	int32_t							mRoofPoleOffset;
+	int32_t							mRoofTreeOffset;
 	int32_t							mPrevMouseX;
 	int32_t							mPrevMouseY;
 	int32_t							mSunMoney;
@@ -298,6 +300,7 @@ public:
 	void							UpdateLayers();
 	void							Draw(Graphics* g) override;
 	void							DrawBackdrop(Graphics* g);
+	void							DrawCover(Graphics* g);
 	void							ButtonPress  	(int) override{}
 	void							ButtonDepress	(int) override{}
 	void							ButtonDownTick	(int) override{}
