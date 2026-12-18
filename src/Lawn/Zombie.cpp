@@ -4547,7 +4547,7 @@ void Zombie::UpdateActions()
 
 void Zombie::CheckForBoardEdge()
 {
-	if (IsWalkingBackwards() && mPosX > 850.0f)
+	if (IsWalkingBackwards() && mPosX > BOARD_WIDTH + 50)
 	{
 		DieNoLoot();
 		return;
