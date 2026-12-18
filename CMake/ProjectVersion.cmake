@@ -20,6 +20,8 @@ if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
 	)
 	if(_describe)
 		string(REGEX REPLACE "^v" "" PVZP_VERSION "${_describe}")
+		# Drop git describe's "-<distance>-" so the name is tag + "-g<hash>", matching build.gradle
+		string(REGEX REPLACE "-[0-9]+-g" "-g" PVZP_VERSION "${PVZP_VERSION}")
 		# CFBundleShortVersionString & friends accept only dotted numbers
 		string(REGEX MATCH "^[0-9]+(\\.[0-9]+)*" PVZP_VERSION_PLAIN "${PVZP_VERSION}")
 		if(NOT PVZP_VERSION_PLAIN)
