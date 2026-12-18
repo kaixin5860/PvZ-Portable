@@ -5159,13 +5159,17 @@ int Challenge::TreeOfWisdomGetSize()
 
 void Challenge::TreeOfWisdomDraw(Graphics* g)
 {
-	int aMouseOn = TreeOfWisdomMouseOn(mApp->mWidgetManager->mLastMouseX - mBoard->mX, mApp->mWidgetManager->mLastMouseY - mBoard->mY);
+	int aMouseOn = TreeOfWisdomMouseOn(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
 
 	Reanimation* aReanimTree = mApp->ReanimationGet(mReanimChallenge);
 	aReanimTree->mEnableExtraOverlayDraw = false;
-	aReanimTree->OverrideScale(static_cast<float>(BOARD_WIDTH) / 1066.0f, 1.25f);
-	aReanimTree->SetPosition(0, 0);
-	aReanimTree->DrawRenderGroup(g, 0);  // draw the background
+	aReanimTree->OverrideScale(1.25f, 1.25f);
+	// 背景图宽 1066，原版按 800 宽画面居中（(800 - 1066) / 2 = -133）；本仓库的 treeofWisdom.reanim 缺少该轨道的 -133 初始帧，这里单独给背景补上
+	constexpr float aTreeBgWidth = 1066.0f;
+	constexpr float aOriginalBoardWidth = 800.0f;
+	aReanimTree->SetPosition(BOARD_ADDITIONAL_WIDTH / 2 + (aOriginalBoardWidth - aTreeBgWidth) / 2, 0);
+	aReanimTree->DrawRenderGroup(g, 1);  // draw the background
+	aReanimTree->SetPosition(BOARD_ADDITIONAL_WIDTH / 2, 0);
 	for (int i = 0; i < 6; i++)
 	{
 		Reanimation* aReanimCloud = mApp->ReanimationGet(mReanimClouds[i]);
@@ -5215,7 +5219,7 @@ void Challenge::TreeOfWisdomDraw(Graphics* g)
 		else
 		{
 			aPosX = 390;
-			aPosY = 52;
+			aPosY = 40;
 		}
 		aPosX += BOARD_ADDITIONAL_WIDTH;
 		aPosY += BOARD_OFFSET_Y;
@@ -5253,7 +5257,7 @@ void Challenge::TreeOfWisdomInit()
 	ReanimatorEnsureDefinitionLoaded(REANIM_TREEOFWISDOM, true);
 	Reanimation* aReanimTree = mApp->AddReanimation(0.5f, 0.5f, 0, REANIM_TREEOFWISDOM);
 	aReanimTree->mIsAttachment = true;
-	aReanimTree->AssignRenderGroupToPrefix("bg", 0);
+	aReanimTree->AssignRenderGroupToPrefix("bg", 1);
 	aReanimTree->AssignRenderGroupToPrefix("tree", 2);
 	aReanimTree->AssignRenderGroupToPrefix("grass", 3);
 	aReanimTree->AssignRenderGroupToPrefix("overlay", 4);
@@ -5328,7 +5332,7 @@ void Challenge::TreeOfWisdomFertilize()
 	aTreeFood->mGridX = 0;
 	aTreeFood->mGridY = 0;
 	aTreeFood->mRenderOrder = Board::MakeRenderOrder(RENDER_LAYER_ABOVE_UI, 0, 0);
-	Reanimation* aReanim = mApp->AddReanimation(340.0f, 300.0f, 0, REANIM_TREEOFWISDOM_TREEFOOD);
+	Reanimation* aReanim = mApp->AddReanimation(aTreeFood->mPosX, aTreeFood->mPosY, 0, REANIM_TREEOFWISDOM_TREEFOOD);
 	aReanim->mLoopType = REANIM_PLAY_ONCE_AND_HOLD;
 	aTreeFood->mGridItemReanimID = mApp->ReanimationGetID(aReanim);
 	aTreeFood->mGridItemState = GRIDITEM_STATE_ZEN_TOOL_FERTILIZER;
