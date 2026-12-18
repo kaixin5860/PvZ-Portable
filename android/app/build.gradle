@@ -2,39 +2,28 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Version from git, mirroring archlinux/PKGBUILD's pkgver(); fall back to 0.1/1 without git or tags.
 def gitOutput = { String... args ->
     try {
-        def process = new ProcessBuilder(['git', *args])
-                .directory(rootProject.projectDir.parentFile)
-                .redirectErrorStream(true)
-                .start()
-        def text = process.inputStream.getText('UTF-8').trim()
-        return process.waitFor() == 0 ? text : ''
+        // providers.exec: plain exec is rejected at configuration time by Gradle 9's configuration cache.
+        return providers.exec {
+            commandLine 'git', *args
+            workingDir rootProject.projectDir.parentFile
+            ignoreExitValue true
+        }.standardOutput.asText.get().trim()
     } catch (Exception ignored) {
         return ''
     }
 }
 
-def gitVersionName = '0.0.0'
-def gitVersionCode = 1
-def gitDescribe = gitOutput('describe', '--tags', '--long', '--abbrev=12')
-def describeMatch = gitDescribe =~ /^(.*)-(\d+)-g[0-9a-f]+$/
-if (describeMatch.matches()) {
-    def tag = describeMatch.group(1)
-    def distance = describeMatch.group(2) as int
-    if (tag.startsWith('v')) {
-        tag = tag.substring(1)
-    }
-    gitVersionName = distance > 0 ? "${tag}-${distance}" : tag
-    def tagMatch = tag =~ /^(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$/
-    if (tagMatch.matches()) {
-        def major = tagMatch.group(1) as int
-        def minor = tagMatch.group(2) as int
-        def patch = tagMatch.group(3) as int
-        def build = tagMatch.group(4) ? (tagMatch.group(4) as int) : 0
-        gitVersionCode = major * 1000000 + minor * 10000 + patch * 100 + build + distance
-    }
-}
+def gitDescribe = gitOutput('describe', '--tags', '--abbrev=12')
+// Keep the tag verbatim (minus the leading "v") and append "-g<hash>", dropping git describe's "-<distance>-".
+def gitVersionName = gitDescribe
+        ? gitDescribe.replaceFirst(/^v/, '').replaceFirst(/-\d+-g/, '-g')
+        : '0.1'
+
+def gitCount = gitOutput('rev-list', '--count', 'HEAD')
+def gitVersionCode = gitCount.isInteger() ? gitCount.toInteger() : 1
 
 android {
     ndkVersion '29.0.14206865'
