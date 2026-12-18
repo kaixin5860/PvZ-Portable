@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.12...4.0)
 
-project(pvz-portable VERSION 0.2.5 LANGUAGES C CXX)
+# 版本号由 git tag 派生（见 CMake/ProjectVersion.cmake），必须先于 project() 执行
+include(${CMAKE_CURRENT_SOURCE_DIR}/CMake/ProjectVersion.cmake)
+
+project(pvz-portable VERSION ${PVZP_VERSION_PLAIN} LANGUAGES C CXX)
 
 # ============================================================================
 # PvZ-Portable 自包含构建（不依赖 vcpkg）

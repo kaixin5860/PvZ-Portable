@@ -2,6 +2,40 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+def gitOutput = { String... args ->
+    try {
+        def process = new ProcessBuilder(['git', *args])
+                .directory(rootProject.projectDir.parentFile)
+                .redirectErrorStream(true)
+                .start()
+        def text = process.inputStream.getText('UTF-8').trim()
+        return process.waitFor() == 0 ? text : ''
+    } catch (Exception ignored) {
+        return ''
+    }
+}
+
+def gitVersionName = '0.0.0'
+def gitVersionCode = 1
+def gitDescribe = gitOutput('describe', '--tags', '--long', '--abbrev=12')
+def describeMatch = gitDescribe =~ /^(.*)-(\d+)-g[0-9a-f]+$/
+if (describeMatch.matches()) {
+    def tag = describeMatch.group(1)
+    def distance = describeMatch.group(2) as int
+    if (tag.startsWith('v')) {
+        tag = tag.substring(1)
+    }
+    gitVersionName = distance > 0 ? "${tag}-${distance}" : tag
+    def tagMatch = tag =~ /^(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$/
+    if (tagMatch.matches()) {
+        def major = tagMatch.group(1) as int
+        def minor = tagMatch.group(2) as int
+        def patch = tagMatch.group(3) as int
+        def build = tagMatch.group(4) ? (tagMatch.group(4) as int) : 0
+        gitVersionCode = major * 1000000 + minor * 10000 + patch * 100 + build + distance
+    }
+}
+
 android {
     ndkVersion '29.0.14206865'
     namespace 'com.wszqkzqk.pvzportable'
@@ -11,8 +45,8 @@ android {
         applicationId "com.wszqkzqk.pvzportable"
         minSdk 24
         targetSdk 35
-        versionCode 34
-        versionName "0.2.5-3"
+        versionCode gitVersionCode
+        versionName gitVersionName
 
         ndk {
             abiFilters 'arm64-v8a'
