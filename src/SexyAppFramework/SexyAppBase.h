@@ -250,6 +250,7 @@ public:
 	bool					mIsDrawing;
 	bool					mLastDrawWasEmpty;
 	bool					mHasPendingDraw;
+	bool					mUncapRenderFPS;
 	double					mPendingUpdatesAcc;
 	double					mUpdateFTimeAcc;
 	time_t					mLastTimeCheck;

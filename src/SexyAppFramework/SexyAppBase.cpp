@@ -415,6 +415,7 @@ SexyAppBase::SexyAppBase()
 	mHasPendingDraw = true;
 	mIsDrawing = false;
 	mLastDrawWasEmpty = false;
+	mUncapRenderFPS = false;
 	mLastTimeCheck = 0;
 	mUpdateMultiplier = 1;
 	mPaused = false;
@@ -2904,6 +2905,12 @@ bool SexyAppBase::Process(bool allowSleep)
 			{
 				DrawDirtyStuff();
 			}
+			else if (mUncapRenderFPS)
+			{
+				// 测试模式：解除渲染帧限制，立即重绘当前画面，逻辑帧仍按 mFrameTime 推进
+				mWidgetManager->MarkAllDirty();
+				DrawDirtyStuff();
+			}
 			else
 			{
 				// Let us take into account the time it took to draw dirty stuff
@@ -3472,6 +3479,11 @@ void SexyAppBase::HandleCmdLineParam(std::string_view theParamName, std::string_
 	else if (theParamName == "-screensaver")
 	{
 		mIsScreenSaver = true;
+	}
+	else if (theParamName == "-uncapfps")
+	{
+		// 测试用：解除渲染帧限制，逻辑帧仍保持 mFrameTime 固定步长
+		mUncapRenderFPS = true;
 	}
 	else if (theParamName == "-resdir")
 	{
