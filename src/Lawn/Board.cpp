@@ -380,6 +380,22 @@ void Board::ResetFPSStats()
 	mIntervalDrawCountStart = 1;
 }
 
+static bool IsBushReanimationType(ReanimationType theType)
+{
+	switch (theType)
+	{
+	case ReanimationType::REANIM_BUSH3:
+	case ReanimationType::REANIM_BUSH4:
+	case ReanimationType::REANIM_BUSH5:
+	case ReanimationType::REANIM_BUSH3_NIGHT:
+	case ReanimationType::REANIM_BUSH4_NIGHT:
+	case ReanimationType::REANIM_BUSH5_NIGHT:
+		return true;
+	default:
+		return false;
+	}
+}
+
 bool Board::LoadGame(const std::string& theFileName)
 {
 	if (!LawnLoadGame(this, theFileName))
@@ -389,6 +405,23 @@ bool Board::LoadGame(const std::string& theFileName)
 	mApp->ClearUpdateBacklog();
 	ResetFPSStats();
 	UpdateLayers();
+
+	// 存档只还原了灌木的 Reanimation，没有保存灌木对象本身，因此这里重建灌木并重新绑定 mBushList，
+	// 否则 AnimateBush 会因为 mBushList 为空而直接返回，灌木就永远不会摆动
+	for (Reanimation* aReanim : mApp->mEffectSystem->mReanimationHolder->mReanimations)
+	{
+		if (IsBushReanimationType(aReanim->mReanimationType))
+			aReanim->ReanimationDie();
+	}
+	mBushes.DataArrayFreeAll();
+	for (int i = 0; i < MAX_GRID_SIZE_Y; i++)
+		mBushList[i] = nullptr;
+	if (StageHasBushes())
+	{
+		for (int i = 0; i < MAX_GRID_SIZE_Y; i++)
+			mBushList[i] = mBushes.DataArrayAlloc();
+		AddBushes();
+	}
 	return true;
 }
 
