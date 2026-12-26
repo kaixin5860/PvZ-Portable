@@ -124,6 +124,9 @@ void AchievementsWidget::Draw(Graphics* g) {
 	if (aBackButtonRect.Contains(mWidgetManager->mLastMouseX - mX, mWidgetManager->mLastMouseY - mY))
 		g->DrawImage(IMAGE_ACHEESEMENTS_BACK_HIGHLIGHT, 128 + BOARD_ADDITIONAL_WIDTH, 55);
 
+	constexpr int aIconSize = 70;
+	int aIconColumns = std::max(IMAGE_ACHEESEMENTS_ICONS->mWidth / aIconSize, 1);
+
 	for (int i = 0; i < MAX_ACHIEVEMENTS; i++) {
 		bool aHasAchievement;
 		if (mApp->mPlayerInfo) aHasAchievement = mApp->mPlayerInfo->mEarnedAchievements[i];
@@ -136,7 +139,7 @@ void AchievementsWidget::Draw(Graphics* g) {
 		int aTextYPos = aImageYPos + 16;
 
 		// Achievement images
-		Rect aSrcRect(70 * i, 0, 70, 70);
+		Rect aSrcRect((i % aIconColumns) * aIconSize, (i / aIconColumns) * aIconSize, aIconSize, aIconSize);
 		Rect aDestRect(aImageXPos, aImageYPos, 56, 56);
 
 		g->SetColorizeImages(true);
