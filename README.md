@@ -17,6 +17,7 @@ This fork is based on the community project [PvZ-Portable](https://github.com/ws
   - OpenGL ES 2.0, with a desktop OpenGL 2.1 compatibility fallback
   - Automatic fallback from Vulkan to OpenGL if Vulkan initialization fails.
 - **Dedicated render thread** (used when available; falls back to direct rendering).
+- **Widescreen 1280×720 layout** with a widened playfield, displayed at a fixed 16:9 aspect ratio.
 - **Demo recording / playback** compatible with the original game.
 - **Android** port with an in-app import UI for game resources and save data.
 - Optional build switches: community bug fixes, low-memory mode, debug cheats.
@@ -114,8 +115,11 @@ On Android the app also lets you export/import save data before starting the gam
 | `-record [file]` | Record a demo |
 | `-recnum <n>` | Limit the number of stored recordings |
 | `-renderthread-direct` | Disable the dedicated render thread |
+| `-uncapfps` | Remove the render frame-rate cap (logic still advances at a fixed step); intended for testing |
+| `-screensaver` | Run in screensaver mode |
 | `-version` | Print version information and exit |
 | `-license` / `-copyright` | Print the license notice and exit |
+| `-crash` | Deliberately trigger a crash for testing |
 
 Parameters also accept the `-name=value` form. Unknown parameters are rejected.
 
