@@ -34,6 +34,7 @@ compile_commands.json
 /.screenshots/
 
 # ---------- IDE / 工具 ----------
+.trae/
 .idea/
 .vs/
 *.user
