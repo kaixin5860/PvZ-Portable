@@ -216,25 +216,24 @@ Board::Board(LawnApp* theApp)
 	mLongPressCollecting = false;
 	mMouseDownTicks = 0;
 
-	int aButtonOffsetX = BOARD_ADDITIONAL_WIDTH * 2;
-	mSpeedButton->Resize(740 + aButtonOffsetX, 35, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
+	mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
 		mMenuButton->SetLabel("[MAIN_MENU_BUTTON]");
-		mMenuButton->Resize(628 + aButtonOffsetX, -10, 163, 46);
+		mMenuButton->Resize(628 + BOARD_ADDITIONAL_WIDTH, -10 + BOARD_OFFSET_Y, 163, 46);
 
 		mStoreButton = std::make_unique<GameButton>(1);
 		mStoreButton->mButtonImage = IMAGE_ZENSHOPBUTTON;
 		mStoreButton->mOverImage = IMAGE_ZENSHOPBUTTON_HIGHLIGHT;
 		mStoreButton->mDownImage = IMAGE_ZENSHOPBUTTON_HIGHLIGHT;
 		mStoreButton->mParentWidget = this;
-		mStoreButton->Resize(678 + aButtonOffsetX, 33, IMAGE_ZENSHOPBUTTON->mWidth, 40);
+		mStoreButton->Resize(678 + BOARD_ADDITIONAL_WIDTH, 33 + BOARD_OFFSET_Y, IMAGE_ZENSHOPBUTTON->mWidth, 40);
 	}
 	else
 	{
 		mMenuButton->SetLabel("[MENU_BUTTON]");
-		mMenuButton->Resize(681 + aButtonOffsetX, -10, 117, 46);
+		mMenuButton->Resize(681 + BOARD_ADDITIONAL_WIDTH, -10 + BOARD_OFFSET_Y, 117, 46);
 	}
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
@@ -248,7 +247,7 @@ Board::Board(LawnApp* theApp)
 	if (mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
 	{
 		mMenuButton->SetLabel("[MAIN_MENU_BUTTON]");
-		mMenuButton->Resize(628 + aButtonOffsetX, -10, 163, 46);
+		mMenuButton->Resize(628 + BOARD_ADDITIONAL_WIDTH, -10 + BOARD_OFFSET_Y, 163, 46);
 
 		mStoreButton = std::make_unique<GameButton>(1);
 		mStoreButton->mDrawStoneButton = true;
@@ -1364,10 +1363,10 @@ void Board::InitSurvivalStage()
 
 Rect Board::GetShovelButtonRect()
 {
-	Rect aRect(GetSeedBankExtraWidth() + 456, 0, Sexy::IMAGE_SHOVELBANK->GetWidth(), Sexy::IMAGE_SHOVELBANK->GetHeight());
+	Rect aRect(GetSeedBankExtraWidth() + 456 + BOARD_ADDITIONAL_WIDTH, BOARD_OFFSET_Y, Sexy::IMAGE_SHOVELBANK->GetWidth(), Sexy::IMAGE_SHOVELBANK->GetHeight());
 	if (mApp->IsSlotMachineLevel() || mApp->IsSquirrelLevel())
 	{
-		aRect.mX = 600;
+		aRect.mX = 600 + BOARD_ADDITIONAL_WIDTH;
 	}
 	return aRect;
 }
@@ -1376,7 +1375,7 @@ void Board::GetZenButtonRect(GameObjectType theObjectType, Rect& theRect)
 {
 	// theRect must be pre-initialized with the shovel button rect; this function only adjusts its X
 
-	theRect.mX = 30;
+	theRect.mX = 30 + BOARD_ADDITIONAL_WIDTH;
 	if (mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
 		return;
@@ -1393,7 +1392,7 @@ void Board::GetZenButtonRect(GameObjectType theObjectType, Rect& theRect)
 	}
 	if (usable)
 	{
-		theRect.mX = 0;
+		theRect.mX = BOARD_ADDITIONAL_WIDTH;
 	}
 
 	int aShovelWidth = Sexy::IMAGE_SHOVELBANK->GetWidth();
@@ -1912,7 +1911,7 @@ void Board::FadeOutLevel()
 		mSpeedButton->mButtonImage = Sexy::IMAGE_FF1;
 		mSpeedButton->mOverImage = Sexy::IMAGE_FF1;
 		mSpeedButton->mDownImage = Sexy::IMAGE_FF1;
-		mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
+		mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
 		mApp->PlaySample(Sexy::SOUND_WAKEUP_REVERSE);
 	}
 
@@ -4814,7 +4813,7 @@ void Board::MouseUp(int x, int y, int theClickCount)
 				mSpeedButton->mButtonImage = Sexy::IMAGE_FF2;
 				mSpeedButton->mOverImage = Sexy::IMAGE_FF2;
 				mSpeedButton->mDownImage = Sexy::IMAGE_FF2;
-				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF2->mWidth, Sexy::IMAGE_FF2->mHeight);
+				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF2->mWidth, Sexy::IMAGE_FF2->mHeight);
 			}
 			else
 			{
@@ -4823,7 +4822,7 @@ void Board::MouseUp(int x, int y, int theClickCount)
 				mSpeedButton->mButtonImage = Sexy::IMAGE_FF1;
 				mSpeedButton->mOverImage = Sexy::IMAGE_FF1;
 				mSpeedButton->mDownImage = Sexy::IMAGE_FF1;
-				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
+				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
 			}
 		}
 	}
@@ -5260,7 +5259,7 @@ void Board::ZombiesWon(Zombie* theZombie)
 		mSpeedButton->mButtonImage = Sexy::IMAGE_FF1;
 		mSpeedButton->mOverImage = Sexy::IMAGE_FF1;
 		mSpeedButton->mDownImage = Sexy::IMAGE_FF1;
-		mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
+		mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
 		mApp->PlaySample(Sexy::SOUND_WAKEUP_REVERSE);
 	}
 
@@ -6758,8 +6757,8 @@ void Board::DrawProgressMeter(Graphics* g)
 	if (!HasProgressMeter())
 		return;
 
-	int aImagePosX = BOARD_WIDTH - 200;
-	int aImagePosY = BOARD_HEIGHT - 25;
+	int aImagePosX = 600 + BOARD_ADDITIONAL_WIDTH;
+	int aImagePosY = 575 + BOARD_OFFSET_Y;
 	g->DrawImageCel(Sexy::IMAGE_FLAGMETER, aImagePosX, aImagePosY, 0);
 	int aCelWidth = Sexy::IMAGE_FLAGMETER->GetCelWidth();
 	int aCelHeight = Sexy::IMAGE_FLAGMETER->GetCelHeight();
@@ -6902,11 +6901,11 @@ void Board::DrawLevel(Graphics* g)
 		}
 	}
 
-	int aPosX = BOARD_WIDTH - 20;
-	int aPosY = BOARD_HEIGHT - 5;
+	int aPosX = 780 + BOARD_ADDITIONAL_WIDTH;
+	int aPosY = 595 + BOARD_OFFSET_Y;
 	if (HasProgressMeter())
 	{
-		aPosX = BOARD_WIDTH - 207;
+		aPosX = 593 + BOARD_ADDITIONAL_WIDTH;
 	}
 	if (mChallenge->mChallengeState == ChallengeState::STATECHALLENGE_ZEN_FADING)
 	{
@@ -7373,16 +7372,15 @@ void Board::DrawTopRightUI(Graphics* g)
 {
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
 	{
-		int aButtonOffsetX = BOARD_ADDITIONAL_WIDTH * 2;
 		if (mChallenge->mChallengeState == STATECHALLENGE_ZEN_FADING)
 		{
-			mMenuButton->mY = PvzpAnimateCurve(50, 0, mChallenge->mChallengeStateCounter, -10, -50, PvzpCurves::CURVE_EASE_IN_OUT);
-			mStoreButton->mX = PvzpAnimateCurve(50, 0, mChallenge->mChallengeStateCounter, 678 + aButtonOffsetX, BOARD_WIDTH, PvzpCurves::CURVE_EASE_IN_OUT);
+			mMenuButton->mY = PvzpAnimateCurve(50, 0, mChallenge->mChallengeStateCounter, -10 + BOARD_OFFSET_Y, -50, PvzpCurves::CURVE_EASE_IN_OUT);
+			mStoreButton->mX = PvzpAnimateCurve(50, 0, mChallenge->mChallengeStateCounter, 678 + BOARD_ADDITIONAL_WIDTH, BOARD_WIDTH, PvzpCurves::CURVE_EASE_IN_OUT);
 		}
 		else
 		{
-			mMenuButton->mY = -10;
-			mStoreButton->mX = 678 + aButtonOffsetX;
+			mMenuButton->mY = -10 + BOARD_OFFSET_Y;
+			mStoreButton->mX = 678 + BOARD_ADDITIONAL_WIDTH;
 		}
 	}
 
@@ -7456,11 +7454,11 @@ void Board::DrawUICoinBank(Graphics* g)
 	if (mCoinBankFadeCount <= 0)
 		return;
 
-	int aPosX = 57;
-	int aPosY = BOARD_HEIGHT - Sexy::IMAGE_COINBANK->GetHeight() - 1;
+	int aPosX = 57 + BOARD_ADDITIONAL_WIDTH;
+	int aPosY = 599 + BOARD_OFFSET_Y - Sexy::IMAGE_COINBANK->GetHeight();
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mCrazyDaveState != CrazyDaveState::CRAZY_DAVE_OFF)
 	{
-		aPosX = BOARD_WIDTH - 350 - mX;
+		aPosX = 450 + BOARD_ADDITIONAL_WIDTH - mX;
 	}
 
 	g->SetColorizeImages(true);
@@ -7977,7 +7975,7 @@ void Board::KeyDown(KeyCode theKey)
 				mSpeedButton->mButtonImage = Sexy::IMAGE_FF2;
 				mSpeedButton->mOverImage = Sexy::IMAGE_FF2;
 				mSpeedButton->mDownImage = Sexy::IMAGE_FF2;
-				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF2->mWidth, Sexy::IMAGE_FF2->mHeight);
+				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF2->mWidth, Sexy::IMAGE_FF2->mHeight);
 			}
 			else
 			{
@@ -7986,7 +7984,7 @@ void Board::KeyDown(KeyCode theKey)
 				mSpeedButton->mButtonImage = Sexy::IMAGE_FF1;
 				mSpeedButton->mOverImage = Sexy::IMAGE_FF1;
 				mSpeedButton->mDownImage = Sexy::IMAGE_FF1;
-				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH * 2, 35, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
+				mSpeedButton->Resize(740 + BOARD_ADDITIONAL_WIDTH, 35 + BOARD_OFFSET_Y, Sexy::IMAGE_FF1->mWidth, Sexy::IMAGE_FF1->mHeight);
 			}
 		}
 	}

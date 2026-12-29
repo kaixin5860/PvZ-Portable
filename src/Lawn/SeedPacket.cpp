@@ -923,6 +923,8 @@ bool SeedPacket::MouseHitTest(int theX, int theY, HitResult* theHitResult)
 
 SeedBank::SeedBank()
 {
+	mX = BOARD_ADDITIONAL_WIDTH;
+	mY = BOARD_OFFSET_Y;
 	mWidth = IMAGE_SEEDBANK->GetWidth();
 	mHeight = IMAGE_SEEDBANK->GetHeight();
 

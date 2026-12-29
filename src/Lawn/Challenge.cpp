@@ -1928,9 +1928,9 @@ void Challenge::Update()
 		if (mBoard->mSunMoney + mBoard->CountSunBeingCollected() > 0 || mBoard->mSeedBank->mY > Sexy::IMAGE_SEEDBANK->mWidth)
 		{
 			mBoard->mSeedBank->mY += 2;
-			if (mBoard->mSeedBank->mY > 0)
+			if (mBoard->mSeedBank->mY > BOARD_OFFSET_Y)
 			{
-				mBoard->mSeedBank->mY = 0;
+				mBoard->mSeedBank->mY = BOARD_OFFSET_Y;
 			}
 		}
 	}
