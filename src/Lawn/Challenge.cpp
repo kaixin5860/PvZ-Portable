@@ -97,7 +97,10 @@ Challenge::Challenge()
 	{
 		Rect aHandleRect = SlotMachineGetHandleRect();
 		ReanimatorEnsureDefinitionLoaded(REANIM_SLOT_MACHINE_HANDLE, true);
-		Reanimation* aHandleReanim = mApp->AddReanimation(aHandleRect.mX - 377, aHandleRect.mY - 20, 0, REANIM_SLOT_MACHINE_HANDLE);
+		// DrawSlotMachine 绘制时会按种子栏位置平移，摇杆坐标需以种子栏为原点，避免重复叠加种子栏偏移
+		int aHandleX = aHandleRect.mX - mBoard->mSeedBank->mX;
+		int aHandleY = aHandleRect.mY - mBoard->mSeedBank->mY;
+		Reanimation* aHandleReanim = mApp->AddReanimation(aHandleX - 377, aHandleY - 20, 0, REANIM_SLOT_MACHINE_HANDLE);
 		aHandleReanim->mIsAttachment = true;
 		aHandleReanim->mAnimRate = 0;
 		mReanimChallenge = mApp->ReanimationGetID(aHandleReanim);
