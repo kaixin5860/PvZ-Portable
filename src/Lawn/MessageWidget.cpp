@@ -435,8 +435,8 @@ void MessageWidget::Draw(Graphics* g)
 		break;
 
 	case MessageStyle::MESSAGE_STYLE_SLOT_MACHINE:
-		aPosY = 93;
-		aPosX = 340;
+		aPosY = 93 + BOARD_OFFSET_Y;
+		aPosX = 340 + BOARD_ADDITIONAL_WIDTH;
 		aMinAlpha = 64;
 		break;
 
