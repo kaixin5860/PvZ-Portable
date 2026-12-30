@@ -607,8 +607,9 @@ void Coin::UpdateCollected()
 	int aDestX, aDestY;
 	if (IsSun())
 	{
-		aDestX = 15;
-		aDestY = 0;
+		// 阳光计数器画在种子栏图内左上角，飞行终点需跟随种子栏实际位置
+		aDestX = mBoard->mSeedBank->mX + 15;
+		aDestY = std::max(mBoard->mSeedBank->mY, BOARD_OFFSET_Y);
 	}
 	else if (IsMoney())
 	{
