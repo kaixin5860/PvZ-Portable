@@ -751,11 +751,6 @@ void Board::PickZombieWaves()
 			aZombiePoints *= 2;
 		}
 
-		if (mHardModeAtLevelStart && aWave >= 1 && !mApp->IsWallnutBowlingLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN && !mApp->IsLittleTroubleLevel())
-		{
-			aZombiePoints *= 2;
-		}
-
 		// Newly introduced zombies have fixed spawns in specific waves
 		if (aIntroZombieType != ZombieType::ZOMBIE_INVALID && aIntroZombieType != ZombieType::ZOMBIE_DUCKY_TUBE)
 		{
