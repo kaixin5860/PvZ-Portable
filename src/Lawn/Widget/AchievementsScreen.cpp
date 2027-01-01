@@ -38,7 +38,10 @@
 #include "widget/Dialog.h"
 #include "widget/WidgetManager.h"
 
-Rect aBackButtonRect = { 120 + BOARD_ADDITIONAL_WIDTH, 35, 130, 80 };
+constexpr int aHeaderOffsetY = 30 - BOARD_OFFSET_Y;
+Rect aBackButtonRect = { 120 + BOARD_ADDITIONAL_WIDTH, 35 + aHeaderOffsetY, 130, 80 };
+constexpr int aRockX = 710 + BOARD_ADDITIONAL_WIDTH + 90;
+constexpr int aRockY = 470 - BOARD_OFFSET_Y;
 
 constinit const AchievementItem gAchievementList[MAX_ACHIEVEMENTS] = {
 	{ "Home Lawn Security", "Complete Adventure Mode." },
@@ -72,7 +75,7 @@ AchievementsWidget::AchievementsWidget(LawnApp* theApp) {
 	mDefaultScrollValue = 30;
 	mScrollDecay = 1;
 	mDidPressMoreButton = false;
-	mMoreRockRect = Rect(710 + BOARD_ADDITIONAL_WIDTH, 470, IMAGE_ACHEESEMENTS_MORE_ROCK->mWidth - 25, IMAGE_ACHEESEMENTS_MORE_ROCK->mHeight - 50);
+	mMoreRockRect = Rect(aRockX + 10, aRockY + 20, IMAGE_ACHEESEMENTS_MORE_ROCK->mWidth - 25, IMAGE_ACHEESEMENTS_MORE_ROCK->mHeight - 50);
 }
 
 AchievementsWidget::~AchievementsWidget() {
@@ -106,11 +109,11 @@ void AchievementsWidget::Update() {
 }
 
 void AchievementsWidget::Draw(Graphics* g) {
-	g->DrawImage(IMAGE_SELECTORSCREEN_ACHIEVEMENTS_BG, 0, 0);
+	g->DrawImage(IMAGE_SELECTORSCREEN_ACHIEVEMENTS_BG, 0, aHeaderOffsetY);
 
-	int aHeight = IMAGE_SELECTORSCREEN_ACHIEVEMENTS_BG->mHeight;
-	for (int i = 1; i <= 70; i++)
-		g->DrawImage(IMAGE_ACHEESEMENTS_HOLE_TILE, 0, aHeight * i);
+	int aTileHeight = IMAGE_ACHEESEMENTS_HOLE_TILE->mHeight;
+	for (int i = 1; aTileHeight * i - 100 < mHeight; i++)
+		g->DrawImage(IMAGE_ACHEESEMENTS_HOLE_TILE, 0, aTileHeight * i - 100);
 
 	g->DrawImage(IMAGE_ACHEESEMENTS_BOOKWORM, BOARD_ADDITIONAL_WIDTH, 1125);
 	g->DrawImage(IMAGE_ACHEESEMENTS_BEJEWELED, BOARD_ADDITIONAL_WIDTH, 2250);
@@ -119,10 +122,10 @@ void AchievementsWidget::Draw(Graphics* g) {
 	g->DrawImage(IMAGE_ACHEESEMENTS_PIPE, BOARD_ADDITIONAL_WIDTH, 9000);
 	g->DrawImage(IMAGE_ACHEESEMENTS_ZUMA, BOARD_ADDITIONAL_WIDTH, 11250);
 
-	g->DrawImage(IMAGE_ACHEESEMENTS_CHINA, 0, mHeight - IMAGE_ACHEESEMENTS_CHINA->mHeight - /*50*/ 650);
+	g->DrawImage(IMAGE_ACHEESEMENTS_CHINA, 0, mHeight - mApp->mHeight - 50 - IMAGE_ACHEESEMENTS_CHINA->mHeight);
 
 	if (aBackButtonRect.Contains(mWidgetManager->mLastMouseX - mX, mWidgetManager->mLastMouseY - mY))
-		g->DrawImage(IMAGE_ACHEESEMENTS_BACK_HIGHLIGHT, 128 + BOARD_ADDITIONAL_WIDTH, 55);
+		g->DrawImage(IMAGE_ACHEESEMENTS_BACK_HIGHLIGHT, 128 + BOARD_ADDITIONAL_WIDTH, 55 + aHeaderOffsetY);
 
 	constexpr int aIconSize = 70;
 	int aIconColumns = std::max(IMAGE_ACHEESEMENTS_ICONS->mWidth / aIconSize, 1);
@@ -134,7 +137,7 @@ void AchievementsWidget::Draw(Graphics* g) {
 
 		int aCurrAchievementOff = 57 * int(i / 2);
 		int aImageXPos = (i % 2 == 0 ? 120 : 410) + BOARD_ADDITIONAL_WIDTH;
-		int aImageYPos = 178 + aCurrAchievementOff;
+		int aImageYPos = 138 + aCurrAchievementOff;
 		int aTextXPos = aImageXPos + 70;
 		int aTextYPos = aImageYPos + 16;
 
@@ -165,14 +168,14 @@ void AchievementsWidget::Draw(Graphics* g) {
 		g->WriteWordWrapped(aPos, aDesc, 12);
 	}
 
-	g->DrawImage(IMAGE_ACHEESEMENTS_MORE_ROCK, 700 + BOARD_ADDITIONAL_WIDTH, 450);
+	g->DrawImage(IMAGE_ACHEESEMENTS_MORE_ROCK, aRockX, aRockY);
 
 	bool aIsHighlight = mMoreRockRect.Contains(mWidgetManager->mLastMouseX - mX, mWidgetManager->mLastMouseY - mY);
 	if (mDidPressMoreButton) {
-		g->DrawImage(aIsHighlight ? IMAGE_ACHEESEMENTS_TOP_BUTTON_HIGHLIGHT : IMAGE_ACHEESEMENTS_TOP_BUTTON, 700 + BOARD_ADDITIONAL_WIDTH, 450);
+		g->DrawImage(aIsHighlight ? IMAGE_ACHEESEMENTS_TOP_BUTTON_HIGHLIGHT : IMAGE_ACHEESEMENTS_TOP_BUTTON, aRockX, aRockY);
 	}
 	else {
-		g->DrawImage(aIsHighlight ? IMAGE_ACHEESEMENTS_MORE_BUTTON_HIGHLIGHT : IMAGE_ACHEESEMENTS_MORE_BUTTON, 700 + BOARD_ADDITIONAL_WIDTH, 450);
+		g->DrawImage(aIsHighlight ? IMAGE_ACHEESEMENTS_MORE_BUTTON_HIGHLIGHT : IMAGE_ACHEESEMENTS_MORE_BUTTON, aRockX, aRockY);
 	}
 }
 
