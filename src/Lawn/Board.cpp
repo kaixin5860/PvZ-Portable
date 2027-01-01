@@ -6144,6 +6144,33 @@ void Board::DrawBackdrop(Graphics* g)
 	{
 		g->DrawImage(Sexy::IMAGE_NIGHT_GRAVE_GRAPHIC, 1092 + BOARD_ADDITIONAL_WIDTH, 30 + BOARD_OFFSET_Y);
 	}
+
+	if (mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
+	{
+		int aWaveTime = std::abs(static_cast<int>((mMainCounter / 8) % 22) - 11);
+		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
+		g->DrawImageCel(Sexy::IMAGE_WAVESIDE, 0, 40, aWaveTime);
+		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 160, 40, aWaveTime);
+		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 320, 40, aWaveTime);
+		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 480, 40, aWaveTime);
+		//PvzpDrawImageCelScaled(g, Sexy::IMAGE_WAVESIDE, 800, 40, 0, aWaveTime, -1.0f, 1.0f);
+		PvzpDrawImageCelScaled(
+			g, Sexy::IMAGE_WAVESIDE, 800, 40, aWaveTime % Sexy::IMAGE_WAVESIDE->mNumCols,
+			aWaveTime / Sexy::IMAGE_WAVESIDE->mNumCols, -1.0f, 1.0f
+		);
+		g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
+	}
+
+	if (mBackground == BackgroundType::BACKGROUND_GREENHOUSE || mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
+	{
+		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
+		g->DrawImage(
+			IMAGE_BACKGROUND_GREENHOUSE_OVERLAY,
+			Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT),
+			Rect(0, 0, IMAGE_BACKGROUND_GREENHOUSE_OVERLAY->mWidth, IMAGE_BACKGROUND_GREENHOUSE_OVERLAY->mHeight)
+		);
+		g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
+	}
 }
 
 bool RenderItemSortFunc(const RenderItem& theItem1, const RenderItem& theItem2)
@@ -6465,11 +6492,11 @@ void Board::DrawGameObjects(Graphics* g)
 		}
 		else if (mApp->mGameScene == GameScenes::SCENE_PLAYING || mApp->mGameScene == GameScenes::SCENE_ZOMBIES_WON)
 		{
-			aZPos = MakeRenderOrder(RenderLayer::RENDER_LAYER_UI_BOTTOM, 0, 1);
+			aZPos = MakeRenderOrder(RenderLayer::RENDER_LAYER_TOP, 0, 1);
 		}
 		else if (mCutScene->IsAfterSeedChooser() || mCutScene->IsInShovelTutorial() || mHelpIndex == AdviceType::ADVICE_CLICK_TO_CONTINUE)
 		{
-			aZPos = MakeRenderOrder(RenderLayer::RENDER_LAYER_UI_BOTTOM, 0, 1);
+			aZPos = MakeRenderOrder(RenderLayer::RENDER_LAYER_TOP, 0, 1);
 		}
 		else
 		{
@@ -7398,33 +7425,6 @@ void Board::DrawTopRightUI(Graphics* g)
 
 void Board::DrawUIBottom(Graphics* g)
 {
-	if (mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
-	{
-		int aWaveTime = std::abs(static_cast<int>((mMainCounter / 8) % 22) - 11);
-		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
-		g->DrawImageCel(Sexy::IMAGE_WAVESIDE, 0, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 160, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 320, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 480, 40, aWaveTime);
-		//PvzpDrawImageCelScaled(g, Sexy::IMAGE_WAVESIDE, 800, 40, 0, aWaveTime, -1.0f, 1.0f);
-		PvzpDrawImageCelScaled(
-			g, Sexy::IMAGE_WAVESIDE, 800, 40, aWaveTime % Sexy::IMAGE_WAVESIDE->mNumCols,
-			aWaveTime / Sexy::IMAGE_WAVESIDE->mNumCols, -1.0f, 1.0f
-		);
-		g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
-	}
-
-	if (mBackground == BackgroundType::BACKGROUND_GREENHOUSE || mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
-	{
-		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
-		g->DrawImage(
-			IMAGE_BACKGROUND_GREENHOUSE_OVERLAY,
-			Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT),
-			Rect(0, 0, IMAGE_BACKGROUND_GREENHOUSE_OVERLAY->mWidth, IMAGE_BACKGROUND_GREENHOUSE_OVERLAY->mHeight)
-		);
-		g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
-	}
-
 	if (mApp->mGameScene != GameScenes::SCENE_ZOMBIES_WON)
 	{
 		if (mSeedBank->BeginDraw(g))
