@@ -1607,7 +1607,7 @@ void Board::InitLevel()
 	if (StageHasFog())
 	{
 		mFogBlownCountDown = 200;
-		mFogOffset = 1065 - LeftFogColumn() * 80;
+		mFogOffset = 1065 - LeftFogColumn() * 50;
 	}
 	mChallenge->InitLevel();
 }
@@ -5842,7 +5842,7 @@ void Board::UpdateGame()
 	UpdateGameObjects();
 	if (StageHasFog() && mFogBlownCountDown > 0)
 	{
-		float aMaxFogOffset = 1065.0f - LeftFogColumn() * 80.0f;
+		float aMaxFogOffset = 1065.0f - LeftFogColumn() * 50.0f;
 		if (mApp->mGameScene == GameScenes::SCENE_LEVEL_INTRO)
 		{
 			mFogOffset = PvzpAnimateCurveFloat(200, 0, mFogBlownCountDown, aMaxFogOffset, 0, PvzpCurves::CURVE_EASE_OUT);
@@ -7610,7 +7610,21 @@ void Board::DrawFog(Graphics* g)
 
 			if (x == MAX_GRID_SIZE_X - 1)
 			{
-				g->DrawImageCel(aImageFog, aPosX + 80, aPosY, aCelCol, 0);
+				for (int i = 1; i <= MAX_GRID_SIZE_X - LeftFogColumn() + 1; i++)
+				{
+					if (aIs3DAccelerated)
+					{
+						aCelLook += i;
+						aCelCol = aCelLook % 8;
+						float aExtraPhaseX = 6 * PI * (x + i) / MAX_GRID_SIZE_X;
+						float aExtraPhaseY = 6 * PI * (y + i) / (MAX_GRID_SIZE_Y + 1);
+						float aExtraMotion = 13 + 4 * sin(aTime / 900 + aExtraPhaseY) + 8 * sin(aTime / 500 + aExtraPhaseX);
+						aColorVariant = 255 - aCelLook * 1.5 - aExtraMotion * 1.5;
+						aLightnessVariant = 255 - aCelLook - aExtraMotion;
+						g->SetColor(Color(aColorVariant, aColorVariant, aLightnessVariant, aFadeAmount));
+					}
+					g->DrawImageCel(aImageFog, aPosX + 80 * i, aPosY, aCelCol, 0);
+				}
 			}
 		}
 	}
